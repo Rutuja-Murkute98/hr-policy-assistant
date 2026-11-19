@@ -144,7 +144,7 @@ class RagService:
             return question
         recent = history[-config.MAX_HISTORY_MESSAGES:]
         try:
-            rewritten = self.llm.invoke(build_rewrite_messages(question, recent)).text.strip()
+            rewritten = self.llm.invoke(build_rewrite_messages(question, recent, self.profile)).text.strip()
         except Exception:
             # The original question may still work, so this shouldn't stop the answer
             logger.exception("Rewriting a follow-up question failed, so the original was used")

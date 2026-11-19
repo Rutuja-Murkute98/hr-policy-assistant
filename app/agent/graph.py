@@ -24,12 +24,12 @@ from pydantic import ValidationError
 from app import config
 from app.agent.hrms import HRMSRejected
 from app.agent.prompts import (
-    CLARIFY_ANSWER,
     Understanding,
     build_retry_messages,
     build_tool_messages,
     build_understanding_messages,
     categories_of,
+    clarify_answer,
     needs_identity_answer,
     out_of_scope_answer,
 )
@@ -321,7 +321,7 @@ def build_workflow(rag: RagService, llm, runner: ToolRunner, tenant_id: str, che
 
     def rewrite_query(state: WorkflowState) -> dict:
         try:
-            rewritten = router.invoke(build_retry_messages(state["standalone"])).text.strip()
+            rewritten = router.invoke(build_retry_messages(state["standalone"], profile)).text.strip()
         except Exception:
             logger.exception("Rewriting a weak search failed, so the search was repeated without the topic filter")
             rewritten = ""
@@ -358,7 +358,8 @@ def build_workflow(rag: RagService, llm, runner: ToolRunner, tenant_id: str, che
         _status("Choosing what to do")
         today = date.fromisoformat(state["today"])
         reply = llm.bind_tools(known_tools).invoke(
-            build_tool_messages(state["question"], state.get("summary", ""), state.get("history", []), today))
+            build_tool_messages(state["question"], state.get("summary", ""), state.get("history", []), today,
+                                profile))
         calls = getattr(reply, "tool_calls", None) or []
         if not calls and state["intent"] != "action_request":
             # No tool fits a question about the employee, so it may really be about the rules
@@ -366,7 +367,7 @@ def build_workflow(rag: RagService, llm, runner: ToolRunner, tenant_id: str, che
         if not calls:
             # Only a question is passed on, so the model can't state a figure of its own
             text = reply.text.strip()
-            return {"tool": "", "answer": text if text.endswith("?") else CLARIFY_ANSWER}
+            return {"tool": "", "answer": text if text.endswith("?") else clarify_answer(profile)}
         spec = TOOLS.get(calls[0]["name"])
         if spec and spec.changes_records and state["intent"] != "action_request":
             # Asking for information must never change anything, whatever tool the model picks

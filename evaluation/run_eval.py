@@ -49,7 +49,11 @@ METRICS_FILE = REPORTS / "latest_metrics.json"
 K = config.RETRIEVE_K
 PAUSE_SECONDS = 4.5   # stay under the chat model's free-tier limit
 FINGERPRINT_FILES = ["app/rag/retrieval.py", "app/rag/service.py", "app/rag/prompt.py", "app/rag/store.py",
-                     "app/config.py", "app/agent/graph.py", "app/agent/prompts.py", "app/workflow.py"]
+                     "app/config.py", "app/agent/graph.py", "app/agent/prompts.py", "app/workflow.py",
+                     "app/domain.py", "domains/hr/pack.toml",
+                     # The answering and routing prompts of the pack being evaluated (D62)
+                     *(f"domains/hr/prompts/{name}.txt" for name in ("answer", "persona_rule", "rewrite", "understand",
+                                                                     "retry", "tool"))]
 # The parts of a golden item that change a result. Approving an item or editing its notes doesn't, so CI stays green
 # through a review. Rejecting one does, as it leaves the evaluation.
 LABEL_FIELDS = ("id", "category", "question", "history", "relevant_chunks", "must_contain", "must_refuse")

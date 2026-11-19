@@ -780,6 +780,30 @@ question at a cost. The numbers are in `evaluation/reports/retrieval_experiments
 measured again, with an answer run, once the labels are reviewed. Splitting could be free if the step that already reads
 each question also gave its parts, which would be worth trying when that step's prompt next changes.
 
+## D62. What makes the bot an HR bot lives in a domain pack, and each organisation chooses one
+
+**Context:** Phase 14 makes the same code serve a second domain, IT Support. Today the HR wording is spread through
+`app/`: the answer and routing prompts, the refusal and greeting wording, the tools and their mock HR system, the
+categories and the sample policies.
+
+**Decision:** a domain pack is a folder, `domains/<id>/`:
+- `pack.toml`: the domain's name, its fixed wording (refusal, greeting, out of scope, clarify), its default categories,
+  the tools it offers, where its sample documents are, and its evaluation set.
+- `prompts/`: each prompt the models get, as a text file with named placeholders such as `{legal_name}` and `{today}`.
+- Its tools, as Python code inside the pack, loaded by name.
+
+`app/` keeps only what every domain shares: search, the workflow, accounts, isolation, settings. Each organisation has
+a `domain`, `hr` unless chosen otherwise, and its workflow is built from that pack. HR is the first pack. Its prompts
+were moved word for word, and a test compares every prompt with a copy saved before the move.
+
+**Why:** a second domain should need a new folder, not edits across `app/`. Prompts as files can be read and reviewed
+by someone who isn't a programmer. Keeping the HR prompts identical means the move needs no new evaluation to trust, and
+the recorded results still describe the same prompts.
+
+**Trade-offs:** a pack's prompts and tools run with the code's trust, so only the deployment's owner adds packs, never
+an organisation's admin. The quality gate's fingerprint covers the packs' prompt files, so a prompt change still needs a
+new evaluation run. A prompt read from a file is one step further from the code that uses it.
+
 ## D12. CI quality gate reads a committed report
 
 - **Problem:** CI has no model key, and the real corpus embeddings are too large to keep in the repository.

@@ -21,10 +21,10 @@ from psycopg_pool import ConnectionPool
 
 from app import config
 from app.agent.graph import build_workflow
-from app.agent.hrms import MockHRMS
 from app.agent.tools import PendingActions, ToolRunner
 from app.audience import AudienceStore
 from app.db import get_engine
+from app.domain import pack_of, tools_of
 from app.identity import Organisations, OrganisationUnavailable
 from app.knowledge import KnowledgeBase
 from app.memory import ConversationStore, summarise_if_long
@@ -94,7 +94,11 @@ class ChatWorkflow:
         self.public_emails = (rag.profile.hr_email,)
         self.conversations = ConversationStore(scoped, tenant_id, self.public_emails)
         self.actions = PendingActions(scoped, tenant_id)
-        self.runner = ToolRunner(scoped, hrms or MockHRMS(scoped, tenant_id))
+        pack = pack_of(rag.profile)
+        tools = tools_of(pack.id)
+        backend = hrms if hrms is not None else tools.make_backend(scoped, tenant_id) if tools else None
+        self.runner = ToolRunner(scoped, backend, tools.specs if tools else {}, pack.wording.unknown_tool,
+                                 pack.wording.system_unavailable)
         self.knowledge = KnowledgeBase(scoped, rag.store, tenant_id, profile=rag.profile)
         self.metrics = MetricsStore(scoped, tenant_id)
         if config.CACHE_QUESTION_EMBEDDINGS and rag.query_cache is None:
@@ -178,7 +182,7 @@ class ChatWorkflow:
         if not user_id:
             return None
         try:
-            persona = self.runner.hrms.persona(user_id, self.today()).corrected(correction)
+            persona = self.runner.backend.persona(user_id, self.today()).corrected(correction)
         except Exception:
             # Answers work without these details, so an HR system failure shouldn't stop them
             logger.exception("Couldn't read the asker's details, so the answer is the general one")

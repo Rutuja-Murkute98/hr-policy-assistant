@@ -7,10 +7,10 @@ import pytest
 from sqlalchemy import text
 
 from app import config
-from app.agent.hrms import MockHRMS
 from app.audience import Audience, AudienceStore
 from app.persona import Persona
 from app.rag.prompt import StructuredAnswer
+from domains.hr.hrms import MockHRMS
 from pipeline.chunk_documents import chunk_text
 from pipeline.embed_and_store import DocumentChange, apply_documents, plan_documents
 from tests.integration import test_workflow as workflow_tests

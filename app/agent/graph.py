@@ -22,7 +22,6 @@ from langgraph.types import interrupt
 from pydantic import ValidationError
 
 from app import config
-from app.agent.hrms import HRMSRejected
 from app.agent.prompts import (
     Understanding,
     build_retry_messages,
@@ -33,7 +32,7 @@ from app.agent.prompts import (
     needs_identity_answer,
     out_of_scope_answer,
 )
-from app.agent.tools import TOOLS, ToolContext, ToolRunner, langchain_tools
+from app.agent.tools import ToolContext, ToolRejected, ToolRunner, langchain_tools
 from app.org_settings import setting
 from app.persona import Persona
 from app.rag.answer_cache import AnswerCache
@@ -150,7 +149,7 @@ def build_workflow(rag: RagService, llm, runner: ToolRunner, tenant_id: str, che
     """router reads each message and rewords weak searches, and can be a smaller, faster model than llm, which
     writes the answers. answers, if set, keeps checked answers to first questions."""
     profile = rag.profile
-    known_tools = langchain_tools()
+    known_tools = langchain_tools(runner.tools)
     router = router or llm
 
     def search_filters(state: WorkflowState, include_history: bool = False) -> SearchFilters:
@@ -368,7 +367,7 @@ def build_workflow(rag: RagService, llm, runner: ToolRunner, tenant_id: str, che
             # Only a question is passed on, so the model can't state a figure of its own
             text = reply.text.strip()
             return {"tool": "", "answer": text if text.endswith("?") else clarify_answer(profile)}
-        spec = TOOLS.get(calls[0]["name"])
+        spec = runner.tools.get(calls[0]["name"])
         if spec and spec.changes_records and state["intent"] != "action_request":
             # Asking for information must never change anything, whatever tool the model picks
             return {"tool": "", "intent": "policy_question"}
@@ -378,7 +377,7 @@ def build_workflow(rag: RagService, llm, runner: ToolRunner, tenant_id: str, che
         tool = state.get("tool")
         if not tool:
             return "clarify" if state["intent"] == "action_request" else "retrieve"
-        spec = TOOLS.get(tool)
+        spec = runner.tools.get(tool)
         return "prepare_approval" if spec and spec.requires_approval else "execute_tool"
 
     def clarify(state: WorkflowState) -> dict:
@@ -391,10 +390,10 @@ def build_workflow(rag: RagService, llm, runner: ToolRunner, tenant_id: str, che
     def prepare_approval(state: WorkflowState) -> dict:
         try:
             action_id, summary = runner.prepare_approval(_context(state), state["tool"], state["tool_args"])
-        except HRMSRejected as rejection:
+        except ToolRejected as rejection:
             return _say(state, str(rejection), answered=True, tool_status="rejected", pending_action=None)
         except ValidationError:
-            return _say(state, "I need a few more details to do that. Which dates and type of leave?",
+            return _say(state, runner.tools[state["tool"]].missing_details,
                         answered=True, tool_status="invalid_arguments", pending_action=None)
         return _say(state, f"I can {summary}. Please approve or decline this request.", answered=True,
                     tool_status="waiting_for_approval", pending_action={"id": action_id, "summary": summary})

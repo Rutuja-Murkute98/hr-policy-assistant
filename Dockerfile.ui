@@ -6,6 +6,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY .streamlit .streamlit
 COPY config config
+COPY domains/hr/mock_hrms.json domains/hr/mock_hrms.json
 COPY ui ui
 
 EXPOSE 8501

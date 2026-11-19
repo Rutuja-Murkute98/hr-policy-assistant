@@ -1,7 +1,7 @@
-"""The self-service tools. The LLM only chooses a tool and its arguments; everything else is deterministic.
+"""Running a domain pack's tools. The LLM only chooses a tool and its arguments; everything else is deterministic.
 
-The employee is never an argument. It always comes from the signed-in request, so the LLM
-can't be talked into looking at someone else's record.
+The person is never an argument. It always comes from the signed-in request, so the LLM
+can't be talked into looking at someone else's record. The tools themselves are the pack's (D62).
 """
 import json
 import time
@@ -9,13 +9,13 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
+from typing import Any
 
 from langchain_core.tools import StructuredTool
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, ValidationError
 from sqlalchemy import Engine, text
 
 from app import config
-from app.agent.hrms import HRMSRejected, HRMSUnavailable, MockHRMS
 from app.pii import mask_value
 from app.tenancy import TenantEngine, tenant_scoped
 
@@ -33,99 +33,37 @@ class NoArguments(BaseModel):
     pass
 
 
-class ApplyForLeave(BaseModel):
-    leave_type: str = Field(description="One of: earned, sick, casual")
-    start_date: date = Field(description="The first day of leave, as YYYY-MM-DD")
-    end_date: date = Field(description="The last day of leave, as YYYY-MM-DD")
-    reason: str = Field(default="", max_length=500, description="The reason, if the employee gave one")
+class ToolRejected(Exception):
+    """A business rule said no, so trying again won't help. The message is safe to show the person."""
 
 
-class RaiseTicket(BaseModel):
-    subject: str = Field(min_length=3, max_length=120, description="A short title for the request")
-    description: str = Field(min_length=3, max_length=2000, description="What the employee needs")
+class ToolUnavailable(Exception):
+    """A temporary failure that's worth trying again."""
 
 
 @dataclass
 class ToolSpec:
+    """One tool a domain pack offers. The run, check, describe and report functions are the pack's own."""
+
     name: str
     description: str
     arguments: type[BaseModel]
     requires_approval: bool
-    run: Callable[[MockHRMS, ToolContext, BaseModel, str], dict]
+    run: Callable[[Any, ToolContext, BaseModel, str], dict]  # (backend, context, arguments, idempotency key)
     describe: Callable[[BaseModel], str]
     report: Callable[[dict, BaseModel], str]
     changes_records: bool = False
+    check: Callable[[Any, ToolContext, BaseModel], None] | None = None  # raises ToolRejected before an approval
+    missing_details: str = "I need a few more details to do that. Could you give them again?"
 
 
-def run_leave_balance(hrms: MockHRMS, context: ToolContext, args: BaseModel, key: str) -> dict:
-    return hrms.leave_balance(context.user_id)
-
-
-def report_leave_balance(result: dict, args: BaseModel) -> str:
-    return (f"Your leave balance: {result['earned']} earned, {result['sick']} sick and {result['casual']} casual days."
-            " This is from the mock HR system.")
-
-
-def run_payslip(hrms: MockHRMS, context: ToolContext, args: BaseModel, key: str) -> dict:
-    return hrms.latest_payslip(context.user_id)
-
-
-def report_payslip(result: dict, args: BaseModel) -> str:
-    return (f"Your {result['month']} payslip: gross Rs. {result['gross']:,}, deductions Rs. {result['deductions']:,}, "
-            f"net Rs. {result['net']:,}, credited on {result['credited_on']}. This is from the mock HR system.")
-
-
-def run_apply_for_leave(hrms: MockHRMS, context: ToolContext, args: BaseModel, key: str) -> dict:
-    assert isinstance(args, ApplyForLeave)
-    return hrms.apply_for_leave(context.user_id, args.leave_type, args.start_date, args.end_date, args.reason,
-                                key, context.today)
-
-
-def describe_leave(args: BaseModel) -> str:
-    assert isinstance(args, ApplyForLeave)
-    return f"apply for {args.leave_type} leave from {args.start_date} to {args.end_date}"
-
-
-def report_leave(result: dict, args: BaseModel) -> str:
-    assert isinstance(args, ApplyForLeave)
-    days = f"{result['days']} working day{'s' if result['days'] != 1 else ''}"
-    return (f"Your {args.leave_type} leave from {args.start_date} to {args.end_date} ({days}) "
-            f"has been submitted as request {result['request_id']}. This is in the mock HR system.")
-
-
-def run_ticket(hrms: MockHRMS, context: ToolContext, args: BaseModel, key: str) -> dict:
-    assert isinstance(args, RaiseTicket)
-    return hrms.raise_ticket(context.user_id, args.subject, args.description, key)
-
-
-def report_ticket(result: dict, args: BaseModel) -> str:
-    assert isinstance(args, RaiseTicket)
-    return f"I've raised HR ticket {result['ticket_id']}: {args.subject}. This is in the mock HR system."
-
-
-TOOLS = {
-    "get_leave_balance": ToolSpec(
-        "get_leave_balance", "Get the signed-in employee's remaining leave days.", NoArguments, False,
-        run_leave_balance, lambda args: "check your leave balance", report_leave_balance),
-    "get_latest_payslip": ToolSpec(
-        "get_latest_payslip", "Get a summary of the signed-in employee's latest payslip.", NoArguments, False,
-        run_payslip, lambda args: "check your latest payslip", report_payslip),
-    "apply_for_leave": ToolSpec(
-        "apply_for_leave", "Apply for leave for the signed-in employee. The employee must approve it first.",
-        ApplyForLeave, True, run_apply_for_leave, describe_leave, report_leave, changes_records=True),
-    "raise_hr_ticket": ToolSpec(
-        "raise_hr_ticket", "Raise a ticket with the HR team for the signed-in employee.", RaiseTicket, False,
-        run_ticket, lambda args: "raise an HR ticket", report_ticket, changes_records=True),
-}
-
-
-def langchain_tools() -> list[StructuredTool]:
+def langchain_tools(tools: dict[str, ToolSpec]) -> list[StructuredTool]:
     """Describe the tools for the LLM. It can only ask for them: this code is what runs them."""
     def never_called(**kwargs) -> None:
         raise RuntimeError("Tools run through ToolRunner, not through the LLM")
 
     return [StructuredTool.from_function(func=never_called, name=spec.name, description=spec.description,
-                                         args_schema=spec.arguments) for spec in TOOLS.values()]
+                                         args_schema=spec.arguments) for spec in tools.values()]
 
 
 @dataclass
@@ -137,9 +75,15 @@ class ToolOutcome:
 class ToolRunner:
     """Run tools with validation, retries with backoff, approval checks and an audit entry for every call."""
 
-    def __init__(self, engine: Engine | TenantEngine, hrms: MockHRMS, sleep: Callable[[float], None] = time.sleep):
+    def __init__(self, engine: Engine | TenantEngine, backend: Any, tools: dict[str, ToolSpec] | None = None,
+                 unknown_tool: str = "I can't do that yet.",
+                 unavailable: str = "That system isn't available right now. Please try again later.",
+                 sleep: Callable[[float], None] = time.sleep):
         self.engine = engine
-        self.hrms = hrms
+        self.backend = backend  # what the pack's tools act on, such as the HR system
+        self.tools = tools or {}
+        self.unknown_tool = unknown_tool
+        self.unavailable = unavailable
         self.sleep = sleep
 
     def _audit(self, context: ToolContext, tool: str, arguments: dict, status: str, attempts: int,
@@ -166,10 +110,10 @@ class ToolRunner:
 
     def execute(self, context: ToolContext, tool: str, arguments: dict, approval_id: str | None = None) -> ToolOutcome:
         started = time.perf_counter()
-        spec = TOOLS.get(tool)
+        spec = self.tools.get(tool)
         if not spec:
             self._audit(context, tool, arguments, "unknown_tool", 0, approval_id, started)
-            return ToolOutcome("unknown_tool", "I can't do that yet. Please contact HR.")
+            return ToolOutcome("unknown_tool", self.unknown_tool)
         try:
             args = spec.arguments(**arguments)
         except ValidationError:
@@ -182,16 +126,16 @@ class ToolRunner:
         key = approval_id or f"{context.run_id}:{tool}"  # a retry can't repeat the change
         for attempt in range(1, config.TOOL_MAX_ATTEMPTS + 1):
             try:
-                result = spec.run(self.hrms, context, args, key)
-            except HRMSRejected as rejection:
+                result = spec.run(self.backend, context, args, key)
+            except ToolRejected as rejection:
                 self._audit(context, tool, arguments, "rejected", attempt, approval_id, started)
                 return ToolOutcome("rejected", str(rejection))
-            except HRMSUnavailable:
+            except ToolUnavailable:
                 if attempt < config.TOOL_MAX_ATTEMPTS:
                     self.sleep(config.TOOL_BACKOFF_SECONDS * 2 ** (attempt - 1))
                     continue
                 self._audit(context, tool, arguments, "failed", attempt, approval_id, started)
-                return ToolOutcome("failed", "The HR system isn't available right now. Please try again later.")
+                return ToolOutcome("failed", self.unavailable)
             self._audit(context, tool, arguments, "success", attempt, approval_id, started)
             return ToolOutcome("success", spec.report(result, args))
         raise AssertionError("unreachable")
@@ -199,12 +143,12 @@ class ToolRunner:
     def prepare_approval(self, context: ToolContext, tool: str, arguments: dict) -> tuple[str, str]:
         """Check the request and record it as pending. Returns (action id, what will be done).
 
-        Raises ValidationError or HRMSRejected if it could never succeed, so nobody approves it for nothing.
+        Raises ValidationError or ToolRejected if it could never succeed, so nobody approves it for nothing.
         """
-        spec = TOOLS[tool]
+        spec = self.tools[tool]
         args = spec.arguments(**arguments)
-        if isinstance(args, ApplyForLeave):
-            self.hrms.check_leave(context.user_id, args.leave_type, args.start_date, args.end_date, context.today)
+        if spec.check:
+            spec.check(self.backend, context, args)
         action_id = uuid.uuid4().hex
         summary = spec.describe(args)
         expires = datetime.now(UTC) + timedelta(hours=config.APPROVAL_EXPIRY_HOURS)

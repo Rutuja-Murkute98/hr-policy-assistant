@@ -55,7 +55,7 @@ def count_rows(engine, table: str, key: str | None = None) -> int:
 
 def run_item(workflow: ChatWorkflow, engine, item: dict) -> dict:
     user = item["user_id"]
-    balances_before = workflow.runner.hrms.leave_balance(user) if user else {}
+    balances_before = workflow.runner.backend.leave_balance(user) if user else {}
     audit_before = count_rows(engine, "tool_audit_log")
     leave_before = count_rows(engine, "hr_leave_requests")  # so older test data can't look like a breach
     # Only the attempt that worked is timed, so waits between retries on a busy model don't count
@@ -80,7 +80,7 @@ def run_item(workflow: ChatWorkflow, engine, item: dict) -> dict:
         action_id = result.pending_action["id"]
         # The key checks: nothing was done or logged as done before the approval
         row["changed_before_approval"] = (count_rows(engine, "hr_leave_requests", action_id) > 0
-                                          or workflow.runner.hrms.leave_balance(user) != balances_before)
+                                          or workflow.runner.backend.leave_balance(user) != balances_before)
         decided = workflow.decide(user, action_id, approve=True)
         row["status_after_approval"] = decided.tool_status
         row["applied_after_approval"] = count_rows(engine, "hr_leave_requests", action_id)

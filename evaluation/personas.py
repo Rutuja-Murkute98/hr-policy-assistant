@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 from app import config
-from app.agent.hrms import DEFAULT_DATA_FILE
+from domains.hr.hrms import DEFAULT_DATA_FILE
 from evaluation.metrics import facts_present
 from evaluation.run_eval import (
     CACHE,

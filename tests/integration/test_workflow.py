@@ -9,9 +9,8 @@ from sqlalchemy import text
 
 from app import config
 from app.agent.graph import looks_like_policy_question
-from app.agent.hrms import HRMSRejected, HRMSUnavailable, MockHRMS, working_days
 from app.agent.prompts import OUT_OF_SCOPE_ANSWER, Understanding
-from app.agent.tools import TOOLS, ActionNotFound, ActionNotPending, ToolContext
+from app.agent.tools import ActionNotFound, ActionNotPending, ToolContext
 from app.db import get_engine
 from app.memory import ConversationNotFound
 from app.rag.answer_cache import AnswerCache
@@ -20,6 +19,8 @@ from app.rag.retrieval import SearchFilters
 from app.rag.service import RagService
 from app.rag.store import DocumentRecord, PolicyIndex, get_store, run_migrations
 from app.workflow import ChatWorkflow, create_checkpointer
+from domains.hr.hrms import HRMSRejected, HRMSUnavailable, MockHRMS, working_days
+from domains.hr.tools import TOOLS
 from pipeline.chunk_documents import chunk_text
 from pipeline.embed_and_store import DocumentChange, apply_documents, plan_documents
 from tests.integration.conftest import WordEmbeddings
@@ -547,7 +548,7 @@ def test_approving_applies_the_leave_once_and_audits_it(shared):
     assert [(r.employee_id, r.leave_type, r.days) for r in requests] == [("E1001", "earned", 2)]
     audit = rows(shared, "tool_audit_log")
     assert (audit[0].status, audit[0].approval_id) == ("success", action)
-    assert workflow.runner.hrms.leave_balance("E1001")["earned"] == 11
+    assert workflow.runner.backend.leave_balance("E1001")["earned"] == 11
 
 
 def test_declining_changes_nothing_and_says_so(shared):

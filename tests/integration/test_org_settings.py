@@ -8,12 +8,12 @@ import pytest
 from sqlalchemy import text
 
 from app import config
-from app.agent.hrms import DEFAULT_DATA_FILE, MockHRMS
 from app.audience import DocumentTags, SectionTag
 from app.category_suggestion import CategorySuggestion
 from app.org_settings import SettingsStore
 from app.rag.prompt import StructuredAnswer
 from app.tenancy import TenantEngine
+from domains.hr.hrms import DEFAULT_DATA_FILE, MockHRMS
 from evaluation.test_documents import to_docx, to_pdf
 from tests.integration import test_tenant_isolation as isolation
 from tests.integration.test_tenant_isolation import alice, ask, bob, gina, harriet, owner_rows
@@ -285,7 +285,7 @@ def test_one_organisations_reindex_is_not_shown_to_another(world, settings_clien
 @pytest.fixture
 def acme_hr_data(world, settings_client):
     """Give Acme's workflow the fake HR records again: one rebuilt after a settings change starts with none."""
-    world.registry.for_tenant("acme").runner.hrms = MockHRMS(world.engine, "acme", data_file=DEFAULT_DATA_FILE)
+    world.registry.for_tenant("acme").runner.backend = MockHRMS(world.engine, "acme", data_file=DEFAULT_DATA_FILE)
 
 
 def test_an_answer_says_whose_details_it_used(world, settings_client, acme_hr_data):

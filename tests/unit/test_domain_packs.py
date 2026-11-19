@@ -88,3 +88,19 @@ def test_a_pack_missing_a_prompt_is_refused(packs):
     write_pack(packs / "it", "it", prompts=[name for name in domain.PROMPTS if name != "tool"])
     with pytest.raises(ValueError, match="no prompt for: tool"):
         load_pack("it")
+
+
+def test_the_hr_packs_tools_are_the_four_it_always_had():
+    tools = domain.tools_of("hr")
+    assert tools is not None
+    assert list(tools.specs) == ["get_leave_balance", "get_latest_payslip", "apply_for_leave", "raise_hr_ticket"]
+    assert [name for name, spec in tools.specs.items() if spec.requires_approval] == ["apply_for_leave"]
+    assert tools.specs["apply_for_leave"].check is not None
+    assert load_pack("hr").wording.unknown_tool == "I can't do that yet. Please contact HR."
+
+
+def test_a_pack_without_tools_offers_none(packs):
+    write_pack(packs / "it", "it")
+    domain.tools_of.cache_clear()
+    assert domain.tools_of("it") is None
+    domain.tools_of.cache_clear()

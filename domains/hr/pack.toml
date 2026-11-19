@@ -13,3 +13,5 @@ greeting = "Hello! I can answer questions about {company_name} HR policies, such
 out_of_scope = "I can only help with {company_name} HR questions. For anything else, please contact the HR helpdesk at {contact_email}."
 needs_identity = "I need to know who you are to help with your own records, and I couldn't tell from this request. Please contact the HR helpdesk at {contact_email}."
 clarify = "I can check your leave balance or latest payslip, apply for leave, or raise an HR ticket. Which would you like, and what are the details?"
+unknown_tool = "I can't do that yet. Please contact HR."
+system_unavailable = "The HR system isn't available right now. Please try again later."

@@ -3,9 +3,13 @@
 A pack is a folder in domains/ with a pack.toml, its prompts as text files, and its tools. Everything in app/ is shared
 by every domain, and an organisation's profile names the pack it uses.
 """
+import importlib
 import tomllib
+from collections.abc import Callable
+from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
+from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -25,6 +29,8 @@ class Wording(BaseModel):
     out_of_scope: str = Field(min_length=1)
     needs_identity: str = Field(min_length=1)  # a personal request from someone not identified
     clarify: str = Field(min_length=1)         # an action request missing what to do
+    unknown_tool: str = "I can't do that yet."
+    system_unavailable: str = "That system isn't available right now. Please try again later."
 
 
 class DomainPack(BaseModel):
@@ -35,7 +41,6 @@ class DomainPack(BaseModel):
     documents: Path
     evaluation: Path | None = None
     categories: list[str] = Field(default_factory=list)
-    tools: list[str] = Field(default_factory=list)  # names of the pack's tools, in the order the model sees them
     wording: Wording
     prompts: dict[str, str]
 
@@ -85,6 +90,22 @@ def load_pack(domain_id: str = DEFAULT_DOMAIN) -> DomainPack:
 def pack_of(profile) -> DomainPack:
     """The pack an organisation uses: HR unless its profile names another."""
     return load_pack(getattr(profile, "domain", None) or DEFAULT_DOMAIN)
+
+
+@dataclass
+class PackTools:
+    specs: dict[str, Any]  # name -> app.agent.tools.ToolSpec
+    make_backend: Callable[[Any, str], Any]  # (engine, organisation) -> what the tools act on
+
+
+@cache
+def tools_of(domain_id: str) -> PackTools | None:
+    """A pack's tools, from its tools.py: a TOOLS dict and make_backend. None if it has none."""
+    pack = load_pack(domain_id)
+    if not (pack.folder / "tools.py").is_file():
+        return None
+    module = importlib.import_module(f"domains.{domain_id}.tools")
+    return PackTools(specs=dict(module.TOOLS), make_backend=module.make_backend)
 
 
 def available_domains() -> list[str]:

@@ -1,6 +1,6 @@
-"""A mock HR system with fake employees. Everything here is plain deterministic Python.
+"""The HR pack's mock HR system, with fake employees. Everything here is plain deterministic Python.
 
-A real HRMS would replace this class. The agent only depends on these methods.
+A real HRMS would replace this class. The HR tools only depend on these methods, and the workflow only on persona.
 """
 import json
 from datetime import date, timedelta
@@ -9,20 +9,20 @@ from pathlib import Path
 from sqlalchemy import Engine, text
 
 from app import config
-from app.config import PROJECT_ROOT
+from app.agent.tools import ToolRejected, ToolUnavailable
 from app.persona import Persona
 from app.tenancy import TenantEngine, tenant_scoped
 
-DEFAULT_DATA_FILE = PROJECT_ROOT / "config" / "mock_hrms.json"
+DEFAULT_DATA_FILE = Path(__file__).parent / "mock_hrms.json"
 LEAVE_TYPES = ("earned", "sick", "casual")
 MAX_LEAVE_DAYS = 30
 
 
-class HRMSRejected(Exception):
+class HRMSRejected(ToolRejected):
     """A business rule said no, so trying again won't help. The message is safe to show the employee."""
 
 
-class HRMSUnavailable(Exception):
+class HRMSUnavailable(ToolUnavailable):
     """A temporary failure that's worth trying again."""
 
 

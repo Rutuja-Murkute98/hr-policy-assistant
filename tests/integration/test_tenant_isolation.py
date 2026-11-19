@@ -16,7 +16,6 @@ from langchain_core.documents import Document
 from sqlalchemy import exc, text
 
 from app import config, security
-from app.agent.hrms import DEFAULT_DATA_FILE, MockHRMS
 from app.agent.tools import ActionNotFound
 from app.config import Tenant
 from app.db import get_engine
@@ -31,6 +30,7 @@ from app.rag.store import PolicyIndex, get_store, run_migrations
 from app.security import PostgresRateStore
 from app.tenancy import TenantEngine, tenant_scoped
 from app.workflow import ChatWorkflow, TenantSaver, WorkflowRegistry, create_checkpointer
+from domains.hr.hrms import DEFAULT_DATA_FILE, MockHRMS
 from pipeline.chunk_documents import chunk_text
 from pipeline.embed_and_store import DocumentChange, apply_documents, plan_documents
 from tests.integration.conftest import WordEmbeddings

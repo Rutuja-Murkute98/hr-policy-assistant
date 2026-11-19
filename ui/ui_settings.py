@@ -30,7 +30,7 @@ def tenant() -> dict:
 
 def demo_employees() -> dict[str, str]:
     """List the mock HR system's fake employees, by id, for demo mode. With sign-in, this isn't used."""
-    path = PROJECT_ROOT / "config" / "mock_hrms.json"
+    path = PROJECT_ROOT / "domains" / "hr" / "mock_hrms.json"
     if not path.exists():
         return {}
     return {key: value["name"] for key, value in json.loads(path.read_text(encoding="utf-8"))["employees"].items()}

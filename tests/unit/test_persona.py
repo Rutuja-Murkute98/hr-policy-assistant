@@ -9,12 +9,12 @@ from pydantic import ValidationError
 
 from app import config
 from app.agent.graph import cache_question
-from app.agent.hrms import DEFAULT_DATA_FILE, MockHRMS
 from app.audience import DOCUMENT_CHARS, Audience, DocumentTags, SectionTag, band_words, clean_tag, tag_sections
 from app.persona import Persona
 from app.rag.prompt import build_messages
 from app.rag.retrieval import Candidate, select_chunks
 from app.rag.service import audience_adjustment, with_audience
+from domains.hr.hrms import DEFAULT_DATA_FILE, MockHRMS
 from tests.unit.test_rag_service import make_chunk
 
 ASHA = Persona(band=3, location="Pune", employment_type="permanent", on_probation=False)

@@ -28,3 +28,7 @@ backups/
 
 # Test coverage data
 .coverage
+
+# Lint and type check caches
+.mypy_cache/
+.ruff_cache/

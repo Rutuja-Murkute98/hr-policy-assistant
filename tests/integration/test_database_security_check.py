@@ -12,7 +12,7 @@ from ops.check_database_security import run
 
 pytestmark = pytest.mark.integration
 
-OTHER = Tenant(id="sec_check_other", company_name="Other", legal_name="Other Ltd", hr_email="hr@other.example",
+OTHER = Tenant(id="sec_check_other", company_name="Other", legal_name="Other Ltd", contact_email="hr@other.example",
                product_name="Other HR", logo_initials="O")
 
 

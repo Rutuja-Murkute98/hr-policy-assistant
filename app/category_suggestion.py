@@ -1,6 +1,6 @@
 """Suggest which of an organisation's categories an uploaded policy belongs to.
 
-HR confirms the suggestion before anything is stored. See docs/DECISIONS.md, D53.
+An admin confirms the suggestion before anything is stored. See docs/DECISIONS.md, D53.
 """
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel, Field

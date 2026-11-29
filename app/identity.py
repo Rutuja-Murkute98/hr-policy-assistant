@@ -27,8 +27,8 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger("hr_helpdesk")
 
-Role = Literal["employee", "hr_admin", "platform_admin"]
-ROLES = ("employee", "hr_admin", "platform_admin")
+Role = Literal["employee", "admin", "platform_admin"]
+ROLES = ("employee", "admin", "platform_admin")
 KEY_PREFIX = "hrk_"
 JWKS_TIMEOUT_SECONDS = 10
 
@@ -107,9 +107,10 @@ class Organisations:
         """Add the organisation from a tenant file. An existing one is left as it is."""
         with self.engine.begin() as connection:
             connection.execute(text(
-                "INSERT INTO organisations (id, company_name, legal_name, hr_email, product_name, logo_initials, "
-                "default_category, document_categories) VALUES (:id, :company_name, :legal_name, :hr_email, "
-                ":product_name, :logo_initials, :default_category, CAST(:document_categories AS jsonb)) "
+                "INSERT INTO organisations (id, company_name, legal_name, contact_email, product_name, logo_initials, "
+                "default_category, document_categories, domain) VALUES (:id, :company_name, :legal_name, "
+                ":contact_email, :product_name, :logo_initials, :default_category, "
+                "CAST(:document_categories AS jsonb), :domain) "
                 "ON CONFLICT (id) DO NOTHING"
             ), {**profile.model_dump(), "document_categories": json.dumps(profile.document_categories)})
 
@@ -120,16 +121,17 @@ class Organisations:
             ), {"id": tenant_id}).first()
         if not row:
             return None
-        return Tenant(id=row.id, company_name=row.company_name, legal_name=row.legal_name, hr_email=row.hr_email,
-                      product_name=row.product_name, logo_initials=row.logo_initials,
-                      default_category=row.default_category, document_categories=row.document_categories)
+        return Tenant(id=row.id, company_name=row.company_name, legal_name=row.legal_name,
+                      contact_email=row.contact_email, product_name=row.product_name, logo_initials=row.logo_initials,
+                      default_category=row.default_category, document_categories=row.document_categories,
+                      domain=row.domain)
 
     def list_all(self) -> list[dict]:
         with self.engine.connect() as connection:
             rows = connection.execute(text(
-                "SELECT id, company_name, active, created_at FROM organisations ORDER BY id"
+                "SELECT id, company_name, domain, active, created_at FROM organisations ORDER BY id"
             )).all()
-        return [{"id": row.id, "company_name": row.company_name, "active": row.active,
+        return [{"id": row.id, "company_name": row.company_name, "domain": row.domain, "active": row.active,
                  "created_at": row.created_at.isoformat()} for row in rows]
 
     def active_ids(self) -> list[str]:
@@ -183,7 +185,7 @@ class Users:
         return {"id": user_id, "email": email, "role": role, "employee_id": employee_id}
 
     def _check_employee_free(self, tenant_id: str, employee_id: str | None, user_id: str = "") -> None:
-        """Two accounts on one employee record could each read the other's payslip and leave."""
+        """Two accounts on one employee record could each read and act on the other's records."""
         if not employee_id:
             return
         with TenantEngine(self.engine, tenant_id).begin() as connection:
@@ -204,8 +206,8 @@ class Users:
 
     def update(self, tenant_id: str, user_id: str, role: str | None, active: bool | None,
                employee_id: str | None = None) -> bool:
-        if role is not None and role not in ("employee", "hr_admin"):
-            raise ValueError("Role must be employee or hr_admin")
+        if role is not None and role not in ("employee", "admin"):
+            raise ValueError("Role must be employee or admin")
         self._check_employee_free(tenant_id, employee_id, user_id)
         with TenantEngine(self.engine, tenant_id).begin() as connection:
             result = connection.execute(text(
@@ -356,11 +358,11 @@ class TokenVerifier:
             raise IdentityError("Your sign-in provider didn't confirm your email address.")
         user = self.users.find_by_email(email)
         if not user or not user.active or not user.organisation_active:
-            raise IdentityError("This account isn't set up for the helpdesk. Please contact your HR team.")
+            raise IdentityError("This account isn't set up for the helpdesk. Please contact your administrator.")
         if user.oidc_subject is None:
             self.users.pin_subject(user.id, claims["sub"])  # the first sign-in fixes who this email belongs to
         elif user.oidc_subject != claims["sub"]:
-            raise IdentityError("Please contact your HR team about this account.")
+            raise IdentityError("Please contact your administrator about this account.")
         return Principal(user.tenant_id, user.employee_id or user.id, user.role, "oidc", email, user.display_name,
                          user.id)
 

@@ -55,6 +55,7 @@ class ToolSpec:
     changes_records: bool = False
     check: Callable[[Any, ToolContext, BaseModel], None] | None = None  # raises ToolRejected before an approval
     missing_details: str = "I need a few more details to do that. Could you give them again?"
+    status: str = "Working on it"  # shown while the tool runs
 
 
 def langchain_tools(tools: dict[str, ToolSpec]) -> list[StructuredTool]:
@@ -80,7 +81,7 @@ class ToolRunner:
                  unavailable: str = "That system isn't available right now. Please try again later.",
                  sleep: Callable[[float], None] = time.sleep):
         self.engine = engine
-        self.backend = backend  # what the pack's tools act on, such as the HR system
+        self.backend = backend  # what the pack's tools act on, such as its records system
         self.tools = tools or {}
         self.unknown_tool = unknown_tool
         self.unavailable = unavailable

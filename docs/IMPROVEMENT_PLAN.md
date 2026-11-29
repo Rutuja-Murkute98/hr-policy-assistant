@@ -136,7 +136,7 @@ for the owner. See [the Phase 7 report](../evaluation/reports/phase7_report.md).
 
 **Work**
 
-- [ ] Merge the finished phase branches into `main` in order, following `DEPLOY.md`, after the owner
+- [ ] Merge the finished phase branches into `main` in order, following `docs/DEPLOY.md`, after the owner
       approves. Run the Alembic upgrade on Neon and record each step.
 - [ ] Check that the app's database role on Neon can't bypass Row-Level Security, and run the tenant
       isolation tests against Neon with a throwaway branch database.
@@ -151,7 +151,7 @@ for the owner. See [the Phase 7 report](../evaluation/reports/phase7_report.md).
 - [ ] Run the Slack bot once with a real workspace, if the owner wants it, or mark it clearly as
       untested.
 
-**Files:** `.github/workflows/ci.yml`, `DEPLOY.md`, `docs/DEPLOY_CLOUD.md`, `docs/OPERATIONS.md`,
+**Files:** `.github/workflows/ci.yml`, `docs/DEPLOY.md`, `docs/DEPLOY_CLOUD.md`, `docs/OPERATIONS.md`,
 `render.yaml`, `evaluation/reports/`.
 
 **New technology:** none.

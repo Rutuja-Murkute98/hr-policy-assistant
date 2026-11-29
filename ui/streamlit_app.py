@@ -658,7 +658,7 @@ with frame_bottom:
     question = st.chat_input("Ask about leave, payroll, work from home...", max_chars=500)
     st.markdown(
         '<div class="footer-note">Answers come from company HR policies. For important decisions, '
-        f"please confirm with HR at {TENANT['hr_email']}.</div>",
+        f"please confirm with HR at {TENANT['contact_email']}.</div>",
         unsafe_allow_html=True,
     )
 question = question or st.session_state.pop("queued_question", None)

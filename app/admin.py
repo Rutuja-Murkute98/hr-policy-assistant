@@ -1,4 +1,4 @@
-"""Let HR manage the policies without a developer. Every route needs an HR admin, for their own organisation.
+"""Let admins manage their documents without a developer. Every route needs an admin, for their own organisation.
 
 Uploading returns straight away and indexing runs as a job, which the admin screen can
 watch and retry. Chunks and versions live in the database, so they survive a hosted server
@@ -94,7 +94,7 @@ def preview_document(principal: Principal = Depends(admin_principal), base: Know
 @router.post("/documents/suggest-category")
 def suggest_document_category(request: Request, principal: Principal = Depends(admin_principal),
                               file: UploadFile = File(...), title: str | None = Form(default=None, max_length=200)):
-    """Suggest one of this organisation's categories for a file, for HR to confirm. Nothing is stored."""
+    """Suggest one of this organisation's categories for a file, for an admin to confirm. Nothing is stored."""
     workflow = service_for(request, principal)
     data = file.file.read(config.MAX_UPLOAD_BYTES + 1)
     try:
@@ -233,7 +233,7 @@ def retry_reindex(request: Request, principal: Principal = Depends(admin_princip
 
 @router.get("/audiences")
 def list_audiences(file: str | None = None, base: KnowledgeBase = Depends(knowledge)):
-    """Who each section applies to, from the model or HR, and how many sections aren't tagged yet."""
+    """Who each section applies to, from the model or an admin, and how many sections aren't tagged yet."""
     return base.audiences(file)
 
 
@@ -339,7 +339,7 @@ class ClashDecision(BaseModel):
 @router.get("/clashes")
 def list_clashes(status: Literal["open", "resolved", "dismissed"] = "open",
                  base: KnowledgeBase = Depends(knowledge)):
-    """Sections that seem to contradict each other, for HR to settle. See docs/DECISIONS.md, D60."""
+    """Sections that seem to contradict each other, for an admin to settle. See docs/DECISIONS.md, D60."""
     return PolicyChecks(base).clashes(status)
 
 

@@ -62,11 +62,11 @@ def admin_principal(
     authorization: str = Header(default=""),
     x_admin_key: str = Header(default=""),
 ) -> Principal:
-    """Allow HR admins and platform admins. In demo mode, the shared admin key stands in for a role."""
+    """Allow an organisation's admins and platform admins. In demo mode, the shared admin key stands in for a role."""
     principal = _signed_in(request, authorization)
     if principal is not None:
-        if principal.role not in ("hr_admin", "platform_admin"):
-            raise HTTPException(403, "This needs an HR admin account")
+        if principal.role not in ("admin", "platform_admin"):
+            raise HTTPException(403, "This needs an admin account")
         request.state.tenant_id = principal.tenant_id
         return principal
     if config.AUTH_MODE != "demo":
@@ -76,7 +76,7 @@ def admin_principal(
     if not secrets.compare_digest(x_admin_key.encode(), config.ADMIN_KEY.encode()):
         raise HTTPException(401, "Invalid or missing admin key")
     request.state.tenant_id = config.TENANT_ID
-    return Principal(config.TENANT_ID, "admin", "hr_admin", "demo_key")
+    return Principal(config.TENANT_ID, "admin", "admin", "demo_key")
 
 
 def platform_principal(principal: Principal = Depends(admin_principal)) -> Principal:

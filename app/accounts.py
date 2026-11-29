@@ -1,6 +1,6 @@
 """Sign-in, users, API keys, the audit log and organisations.
 
-An HR admin manages their own organisation only: the tenant always comes from their sign-in. A platform
+An organisation's admin manages their own organisation only: the tenant always comes from their sign-in. A platform
 admin can add and suspend organisations, but has no route to read what's inside one.
 """
 from typing import Literal
@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field, SecretStr
 
 from app import config
 from app.config import Tenant
+from app.domain import available_domains
 from app.identity import MAX_PHOTO_BYTES, Identity, IdentityError, Principal, Profiles, photo_type
 from app.org_settings import public_profile
 from app.passwords import MAX_PASSWORD_CHARS, AccountProblem, PasswordAccounts, SignedIn
@@ -129,7 +130,7 @@ def log_in(body: SignIn, request: Request):
 
 @router.post("/auth/password", tags=["accounts"])
 def set_password_with_code(body: SetPassword, request: Request):
-    """Set a password with a one-time code from an HR admin, then sign in. Older sessions stop working."""
+    """Set a password with a one-time code from an admin, then sign in. Older sessions stop working."""
     rate_limit.check_login(request)
     rate_limit.check_account(body.email)
     try:
@@ -216,13 +217,13 @@ def remove_photo(request: Request, found: tuple[Profiles, Principal] = Depends(o
 
 class NewUser(BaseModel):
     email: str = Field(pattern=EMAIL_PATTERN, max_length=254)
-    role: Literal["employee", "hr_admin"] = "employee"  # a platform admin can only come from the server's settings
+    role: Literal["employee", "admin"] = "employee"  # a platform admin can only come from the server's settings
     employee_id: str | None = Field(default=None, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
     display_name: str = Field(default="", max_length=200)
 
 
 class UserChange(BaseModel):
-    role: Literal["employee", "hr_admin"] | None = None
+    role: Literal["employee", "admin"] | None = None
     active: bool | None = None
     employee_id: str | None = Field(default=None, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
 
@@ -312,9 +313,10 @@ class NewOrganisation(BaseModel):
     id: str = Field(pattern=r"^[a-z0-9_-]+$", max_length=40)
     company_name: str = Field(min_length=1, max_length=200)
     legal_name: str = Field(min_length=1, max_length=200)
-    hr_email: str = Field(pattern=EMAIL_PATTERN, max_length=254)
-    product_name: str = Field(default="HR Helpdesk", min_length=1, max_length=100)
+    contact_email: str = Field(pattern=EMAIL_PATTERN, max_length=254)
+    product_name: str = Field(default="Helpdesk", min_length=1, max_length=100)
     logo_initials: str = Field(min_length=1, max_length=3)
+    domain: str = Field(default="hr", pattern=r"^[a-z0-9_-]+$", max_length=40)  # its domain pack: see D62
     first_admin_email: str = Field(pattern=EMAIL_PATTERN, max_length=254)
 
 
@@ -332,12 +334,15 @@ def add_organisation(body: NewOrganisation, request: Request, principal: Princip
     identity = identity_of(request)
     if identity.users.find_by_email(body.first_admin_email):
         raise HTTPException(409, "That email is already registered")
+    if body.domain not in available_domains():
+        raise HTTPException(422, f"There's no domain pack called {body.domain}. "
+                                 f"This server has: {', '.join(available_domains())}")
     profile = Tenant(**body.model_dump(exclude={"first_admin_email"}))
     try:
         identity.organisations.create(profile)
     except ValueError as problem:
         raise HTTPException(409, str(problem)) from None
-    identity.users.create(profile.id, body.first_admin_email, "hr_admin")
+    identity.users.create(profile.id, body.first_admin_email, "admin")
     audit(request, principal, "organisation_added", profile.id)
     return {"id": profile.id}
 

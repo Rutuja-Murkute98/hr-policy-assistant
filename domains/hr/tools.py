@@ -82,15 +82,18 @@ def report_ticket(result: dict, args: BaseModel) -> str:
 TOOLS = {
     "get_leave_balance": ToolSpec(
         "get_leave_balance", "Get the signed-in employee's remaining leave days.", NoArguments, False,
-        run_leave_balance, lambda args: "check your leave balance", report_leave_balance),
+        run_leave_balance, lambda args: "check your leave balance", report_leave_balance,
+        status="Checking leave balance"),
     "get_latest_payslip": ToolSpec(
         "get_latest_payslip", "Get a summary of the signed-in employee's latest payslip.", NoArguments, False,
-        run_payslip, lambda args: "check your latest payslip", report_payslip),
+        run_payslip, lambda args: "check your latest payslip", report_payslip, status="Checking your payslip"),
     "apply_for_leave": ToolSpec(
         "apply_for_leave", "Apply for leave for the signed-in employee. The employee must approve it first.",
         ApplyForLeave, True, run_apply_for_leave, describe_leave, report_leave, changes_records=True,
-        check=check_leave, missing_details="I need a few more details to do that. Which dates and type of leave?"),
+        check=check_leave, missing_details="I need a few more details to do that. Which dates and type of leave?",
+        status="Submitting your leave request"),
     "raise_hr_ticket": ToolSpec(
         "raise_hr_ticket", "Raise a ticket with the HR team for the signed-in employee.", RaiseTicket, False,
-        run_ticket, lambda args: "raise an HR ticket", report_ticket, changes_records=True),
+        run_ticket, lambda args: "raise an HR ticket", report_ticket, changes_records=True,
+        status="Raising your HR ticket"),
 }

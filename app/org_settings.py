@@ -21,7 +21,7 @@ logger = logging.getLogger("hr_helpdesk")
 
 CATEGORY_PATTERN = r"^[a-z][a-z0-9_]{0,29}$"
 EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
-BRANDING = ("company_name", "legal_name", "hr_email", "product_name", "logo_initials")
+BRANDING = ("company_name", "legal_name", "contact_email", "product_name", "logo_initials")
 # The deployment setting each organisation setting falls back to
 FROM_DEPLOYMENT = {
     "chat_model": "CHAT_MODEL", "temperature": "LLM_TEMPERATURE",
@@ -43,7 +43,7 @@ class OrgSettings(BaseModel):
     # Branding, shown on the screens and in answers
     company_name: str | None = Field(default=None, min_length=1, max_length=100)
     legal_name: str | None = Field(default=None, min_length=1, max_length=150)
-    hr_email: str | None = Field(default=None, pattern=EMAIL_PATTERN, max_length=200)
+    contact_email: str | None = Field(default=None, pattern=EMAIL_PATTERN, max_length=200)
     product_name: str | None = Field(default=None, min_length=1, max_length=60)
     logo_initials: str | None = Field(default=None, min_length=1, max_length=3)
     # Topics the policies are filed under

@@ -11,11 +11,15 @@ from app.persona import Persona
 
 
 def own_wording(profile: Tenant) -> str:
-    """The organisation's refusal wording, if it set one. {hr_email} and {company_name} are filled in."""
+    """The organisation's refusal wording, if it set one. {contact_email} and {company_name} are filled in.
+
+    Wording saved before D62 says {hr_email}, which is filled in the same way.
+    """
     wording = setting(profile, "refusal_wording")
     if not wording:
         return ""
-    return wording.replace("{hr_email}", profile.hr_email).replace("{company_name}", profile.company_name)
+    return (wording.replace("{contact_email}", profile.contact_email).replace("{hr_email}", profile.contact_email)
+            .replace("{company_name}", profile.company_name))
 
 
 def fallback_answer(profile: Tenant = tenant) -> str:
@@ -51,7 +55,7 @@ def system_prompt(profile: Tenant = tenant) -> str:
 SYSTEM_PROMPT = system_prompt()
 
 class StructuredAnswer(BaseModel):
-    """The answer to an HR question, with the numbers of the excerpts it used."""
+    """The answer to a question, with the numbers of the excerpts it used."""
 
     answered: bool = Field(description="False if the excerpts don't contain the answer")
     answer: str = Field(default="", description="The answer, with excerpt numbers in square brackets")

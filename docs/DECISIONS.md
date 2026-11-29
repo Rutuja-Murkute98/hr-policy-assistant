@@ -53,7 +53,7 @@ One short entry per technology or design choice. A technology is added here befo
 ## D7. Search defaults
 
 - **Problem:** the brief's target flow uses RRF and a reranker, and later steps depend on which search settings are used.
-- **Options:** six combinations of vector, keyword, RRF, weighted fusion, MMR and FlashRank, measured in the [Phase 1 report](../evaluation/reports/phase1_report.md).
+- **Options:** six combinations of vector, keyword, RRF, weighted fusion, MMR and FlashRank, measured in the [Phase 1 report](../evaluation/reports/history/phase1_report.md).
 - **Choice:** vector + keyword search, weighted fusion and MMR, with no reranker by default. RRF is a setting, and off.
 - **Reason:** this had the best recall at 0.947, against 0.902 to 0.910 for RRF. FlashRank had the best MRR at 0.920, but adds about 100 MB of memory and more search time.
 - **Trade-off:** this departs from the brief's RRF flow because of measurements on draft labels, so it should be re-checked after the golden set is reviewed.

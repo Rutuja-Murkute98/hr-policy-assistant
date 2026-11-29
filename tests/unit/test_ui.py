@@ -143,7 +143,7 @@ class FakeResponse:
 
 SESSION = {"user_id": "E1", "email": "asha@globex.example", "role": "employee", "tenant_id": "globex",
            "organisation": {"company_name": "Globex <b>Ltd</b>", "product_name": "Globex HR", "logo_initials": "G",
-                            "hr_email": "hr@globex.example", "legal_name": "Globex", "default_category": "general",
+                            "contact_email": "hr@globex.example", "legal_name": "Globex", "default_category": "general",
                             "document_categories": {}, "id": "globex"}}
 
 
@@ -212,8 +212,8 @@ def test_an_employee_cannot_open_the_admin_screen(signed_in):
     assert not app.tabs
 
 
-def test_an_hr_admin_does_not_need_the_shared_key(signed_in, monkeypatch):
-    SESSION_FOR_ADMIN = {**SESSION, "role": "hr_admin"}
+def test_an_admin_does_not_need_the_shared_key(signed_in, monkeypatch):
+    SESSION_FOR_ADMIN = {**SESSION, "role": "admin"}
     monkeypatch.setattr(requests, "post", lambda *args, **kwargs: FakeResponse(body=SESSION_FOR_ADMIN))
     seen = []
 
@@ -247,7 +247,7 @@ def test_an_hr_admin_does_not_need_the_shared_key(signed_in, monkeypatch):
 
 SETTINGS = {
     "changed": {"tone": "formal"}, "allowed_chat_models": ["model-a", "model-b"], "max_excerpts": 20, "version": "v1",
-    "effective": {"company_name": "Globex", "legal_name": "Globex Ltd", "hr_email": "hr@globex.example",
+    "effective": {"company_name": "Globex", "legal_name": "Globex Ltd", "contact_email": "hr@globex.example",
                   "product_name": "Globex HR", "logo_initials": "G", "tone": "formal", "answer_length": "normal",
                   "refusal_wording": "", "categories": ["general", "leave"], "default_category": "general",
                   "chat_model": "model-a", "temperature": None, "min_confidence": 3.0, "min_chunk_confidence": 2.5,
@@ -266,7 +266,7 @@ CLASHES = [{"chunk_a": "Leave > 4.2 > 0", "chunk_b": "Probation > 7 > 0", "file_
 @pytest.fixture
 def settings_screen(signed_in, monkeypatch):
     """The admin screen, signed in as an HR admin, with the API's answers faked. Records what's sent."""
-    monkeypatch.setattr(requests, "post", lambda *args, **kwargs: FakeResponse(body={**SESSION, "role": "hr_admin"}))
+    monkeypatch.setattr(requests, "post", lambda *args, **kwargs: FakeResponse(body={**SESSION, "role": "admin"}))
     sent = []
 
     def request(method, url, headers=None, **kwargs):
@@ -325,7 +325,7 @@ def test_a_setting_can_be_put_back_to_the_servers(settings_screen):
 
 
 def test_a_stopped_reindex_is_explained_with_a_retry(signed_in, monkeypatch):
-    monkeypatch.setattr(requests, "post", lambda *args, **kwargs: FakeResponse(body={**SESSION, "role": "hr_admin"}))
+    monkeypatch.setattr(requests, "post", lambda *args, **kwargs: FakeResponse(body={**SESSION, "role": "admin"}))
     run = {"from_model": "google/old", "to_model": "google/new", "status": "failed", "total": 539, "embedded": 150,
            "attempts": 1, "error": "RuntimeError: re-indexing stopped. Retry to continue.",
            "started_at": "2026-11-14T10:00:00", "finished_at": None}

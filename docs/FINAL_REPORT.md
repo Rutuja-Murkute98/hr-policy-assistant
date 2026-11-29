@@ -277,7 +277,7 @@ contact, breach handling and a full data export aren't. **No lawyer has reviewed
 2. Decide the five policy contradictions.
 
 **2. Deploy and test it**
-3. Follow "Upgrading a running deployment" in [DEPLOY.md](../DEPLOY.md): back up, update the database, check, then merge into `main`.
+3. Follow "Upgrading a running deployment" in [DEPLOY.md](DEPLOY.md): back up, update the database, check, then merge into `main`.
 4. Check memory and speed on the deployment. It stays in demo mode until step 6.
 5. Run a backup and restore on Neon, and a small load test against the deployment.
 6. Create a sign-in client, and try real sign-in with `AUTH_MODE=oidc`.

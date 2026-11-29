@@ -24,10 +24,10 @@ def create_admin(engine, email: str, name: str, password: str) -> str:
     if existing:
         user_id, tenant_id = existing.id, existing.tenant_id
         if existing.role == "employee":
-            users.update(tenant_id, user_id, "hr_admin", None)
+            users.update(tenant_id, user_id, "admin", None)
     else:
         tenant_id = config.TENANT_ID
-        user_id = users.create(tenant_id, email, "hr_admin", display_name=name)["id"]
+        user_id = users.create(tenant_id, email, "admin", display_name=name)["id"]
     PasswordAccounts(engine, users).set_password(user_id, tenant_id, password)
     return tenant_id
 

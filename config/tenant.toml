@@ -3,7 +3,7 @@
 id = "default"
 company_name = "Rutuja Talent Nexus"
 legal_name = "Rutuja Talent Nexus Pvt. Ltd."
-hr_email = "hr@rutujatalentnexus.in"
+contact_email = "hr@rutujatalentnexus.in"
 product_name = "HR Helpdesk Assistant"
 logo_initials = "RT"
 default_category = "general"

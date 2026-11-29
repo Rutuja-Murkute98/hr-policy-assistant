@@ -162,7 +162,7 @@ class SourceStore:
         return self.get(source_id)
 
     def remove(self, source_id: str) -> None:
-        """Forget a source. Its policies stay, as HR may still want them: they can be removed one by one."""
+        """Forget a source. Its policies stay, as an admin may still want them: they can be removed one by one."""
         with self.engine.begin() as connection:
             if not connection.execute(text("DELETE FROM knowledge_sources WHERE id = :id AND tenant_id = :tenant_id"),
                                       {"id": source_id, "tenant_id": self.tenant_id}).rowcount:

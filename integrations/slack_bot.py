@@ -1,6 +1,6 @@
 """Answer HR questions in Slack, using the same API as the chat screen.
 
-It uses Slack's Socket Mode, so it needs no public address. Setup is in DEPLOY.md. Run it with:
+It uses Slack's Socket Mode, so it needs no public address. Setup is in docs/DEPLOY.md. Run it with:
     venv\\Scripts\\python -m integrations.slack_bot
 """
 import os

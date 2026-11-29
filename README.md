@@ -49,7 +49,7 @@ The knowledge base is a set of 33 sample HR policy documents for a company calle
 | 🔀 | **Swappable models** | Choose Gemini, Claude, OpenAI or local Ollama models with settings instead of code changes |
 | 💬 | **Slack bot** | Employees can ask in Slack, using the same API as the chat screen |
 | 🎨 | **Branded chat screen** | Welcome message, popular questions, typing animation and live online status, on desktop or phone |
-| 📊 | **Measured quality** | A draft 123-question evaluation with chunk-level labels and a separate judge model, plus 614 automated tests |
+| 📊 | **Measured quality** | A draft 200-question evaluation with chunk-level labels and a separate judge model, plus over 1,000 automated tests |
 | 🏢 | **Multiple organisations** | Row-Level Security keeps each company's documents, chats and accounts apart, with roles, sign-in and per-company API keys |
 | 🔒 | **Privacy and security** | Personal data is masked before storage, logs and the model. Rate limits survive restarts, and an audit log records who did what |
 | 📡 | **Running it** | JSON logs, usage metrics, optional tracing, a load test, and tested database backup and restore |
@@ -176,7 +176,7 @@ Open **http://localhost:8501** to chat, or **http://127.0.0.1:8000/docs** to try
 
 ## ☁️ Deploy it online
 
-The project is ready to run for free on three services. [DEPLOY.md](DEPLOY.md) has the step-by-step guide.
+The project is ready to run for free on three services. [docs/DEPLOY.md](docs/DEPLOY.md) has the step-by-step guide.
 
 | Part | Service |
 |---|---|
@@ -241,7 +241,7 @@ The project is ready to run for free on three services. [DEPLOY.md](DEPLOY.md) h
 **How callers prove who they are** depends on `AUTH_MODE`:
 
 - **`demo` (default):** a shared `X-API-Key`, plus `X-User-Id` to name a user, and a shared `X-Admin-Key` for admin routes. **Anyone with the key can name any user, so this is for fake data only.**
-- **`password`:** people create an account or sign in on the sign-in page, and the screens send `Authorization: Bearer <session token>`. The shared keys stop working. See [DEPLOY.md](DEPLOY.md).
+- **`password`:** people create an account or sign in on the sign-in page, and the screens send `Authorization: Bearer <session token>`. The shared keys stop working. See [docs/DEPLOY.md](docs/DEPLOY.md).
 - **`oidc`:** people sign in and send `Authorization: Bearer <ID token>`. The shared keys stop working. Accounts must be added by an HR admin first.
 - **In all of them:** a per-organisation key from `/admin/api-keys`, sent as `X-API-Key` with `X-User-Id`, lets an integration act for its own organisation's users. Treat that key like a password, because it can name any user in that organisation.
 
@@ -275,7 +275,7 @@ venv\Scripts\python -m pytest tests -q
 venv\Scripts\python -m evaluation.run_eval answers --name mine --workflow
 ```
 
-The first command runs 614 tests that make no model API calls, including some on a temporary PostgreSQL. GitHub Actions is set up to run them on every push, but it hasn't run yet. The second calls Gemini many times, so it uses your quota.
+The first command runs over 1,000 tests that make no model API calls, including some on a temporary PostgreSQL. GitHub Actions runs them on every push. The second calls Gemini many times, so it uses your quota.
 
 ## 🔧 Settings
 
@@ -295,7 +295,7 @@ Add these to `.env` to change how it works. `.env.example` lists them all.
 | `ABSTENTION_MODE` | `confidence` (default) or `distance`, which uses `MAX_DISTANCE` |
 | `RERANKER` | `flashrank` adds a small local reranker, with more memory use and a model download. `cohere` uses Cohere's API and needs `COHERE_API_KEY`. Both are off by default |
 | `TENANT_CONFIG_FILE` | Points to the file with the company's name, HR email, branding and policy categories |
-| `AUTH_MODE`, `OIDC_ISSUER`, `OIDC_CLIENT_ID` | `demo` (default), `password` for accounts with a sign-up page, or `oidc` for a sign-in provider. See [DEPLOY.md](DEPLOY.md) |
+| `AUTH_MODE`, `OIDC_ISSUER`, `OIDC_CLIENT_ID` | `demo` (default), `password` for accounts with a sign-up page, or `oidc` for a sign-in provider. See [docs/DEPLOY.md](docs/DEPLOY.md) |
 | `ALLOW_SIGNUP`, `SIGNUP_EMAIL_DOMAINS` | Whether people can create their own account, and from which email domains. On by default, for any email |
 | `MIN_PASSWORD_CHARS`, `SESSION_REMEMBER_DAYS`, `SESSION_HOURS`, `SETUP_CODE_HOURS` | Password length (10), and how long a kept session (30 days), other session (12 hours) and set-up code (24 hours) last |
 | `PLATFORM_ADMIN_EMAILS` | The first platform admins, who can add organisations |
@@ -310,52 +310,39 @@ Add these to `.env` to change how it works. `.env.example` lists them all.
 
 ```text
 hr-policy-assistant/
-├── app/                       # The API
+├── app/                       # The API: shared by every domain
 │   ├── main.py                # /ask, /ask/stream, /health and chats
-│   ├── admin.py               # HR admin: policies, jobs and reports
+│   ├── admin.py               # Admin routes: documents, jobs and reports
 │   ├── accounts.py            # Sign-in, people, API keys, audit and organisations
 │   ├── workflow.py            # Runs the graph, and saves chats and approvals
-│   ├── memory.py              # Stored conversations
-│   ├── knowledge.py           # Versions, indexing jobs and reports
-│   ├── identity.py            # Organisations, users, API keys, tokens and audit log
-│   ├── security.py            # Who's calling, and lasting rate limits
-│   ├── tenancy.py             # Row-Level Security: keeps each organisation's data apart
-│   ├── pii.py                 # Masks personal data in text and logs
-│   ├── guards.py              # Prompt injection defences
-│   ├── observability.py       # JSON logs, usage counting and optional tracing
-│   ├── metrics.py             # Per-answer metrics and reports
+│   ├── domain.py              # Loads domain packs
 │   ├── config.py              # Settings, checked at startup
-│   ├── db.py                  # Database connection
-│   ├── agent/                 # LangGraph workflow, tools and mock HR system
-│   └── rag/                   # Search, reranking, prompts, models and answers
-├── pipeline/                  # Reading, chunking and indexing policies
+│   ├── agent/                 # LangGraph graph and tool handling
+│   ├── rag/                   # Search, reranking, prompts, caches, models and answers
+│   ├── connectors/            # Document sources: folder, Google Drive, SharePoint
+│   └── ...                    # Identity, security, memory, knowledge, PII, metrics and more
+├── domains/                   # Domain packs: wording, prompts, tools and sample documents
+│   ├── hr/                    # 33 HR policies, and the mock HR system
+│   └── it/                    # IT Support guides, and Service Desk tickets
+├── pipeline/                  # Reading, chunking and indexing documents
 ├── ui/                        # Chat screen, and the admin screen at /admin
 ├── integrations/              # Slack bot
 ├── migrations/                # Database changes, run by Alembic at startup
-├── policies/                  # 33 sample HR policy documents
-├── config/                    # Company details, and the mock HR system's fake employees
-├── evaluation/
-│   ├── data/                  # 123 golden and 58 agent questions, with draft labels
-│   ├── reports/               # Latest results and the Phase 5 report
-│   │   └── history/           # Reports from earlier phases
-│   ├── run_eval.py            # Compares search settings and measures answers
-│   ├── run_agent_eval.py      # Measures intent, routing, tools and approvals
-│   ├── metrics.py             # Recall, precision, MRR, NDCG and fact checks
-│   ├── agent_metrics.py       # Scores for the agent test
-│   ├── golden.py              # Loads the golden set
-│   └── quality_gate.py        # Fails CI if results are stale or too low
+├── config/                    # The company's details
+├── evaluation/                # Evaluation scripts and the CI quality gate
+│   ├── data/                  # Golden, agent and persona question sets, with draft labels
+│   └── reports/               # Phase reports and results, with older ones in history/
 ├── loadtest/                  # Locust load test
-├── ops/                       # Database backup and restore
+├── ops/                       # Backups, deployment and security checks, and the OCR worker
 ├── tests/                     # unit/ and integration/
-├── docs/                      # Final report, architecture, decisions, status, operations and DPDP notes
-├── .github/workflows/ci.yml   # Tests, code checks and image builds on every push
+├── docs/                      # Deploy, architecture, decisions, status, operations and DPDP notes
+├── .github/workflows/         # CI, and the nightly evaluation
 ├── .streamlit/                # Chat screen theme
-├── DEPLOY.md                  # Step-by-step deploy and upgrade guide
 ├── render.yaml                # API settings for Render
 ├── docker-compose.yml         # API, chat screen and PostgreSQL for local use
 ├── Dockerfile.api, Dockerfile.ui
-├── requirements-api.txt       # What the hosted API needs
 ├── requirements.txt           # Everything for your own PC
+├── requirements-api.txt       # What the hosted API needs
 ├── requirements-dev.txt       # Tests and code checks
 ├── requirements-redis.txt     # Optional: rate limits in Redis
 ├── requirements-tracing.txt   # Optional: tracing with Langfuse

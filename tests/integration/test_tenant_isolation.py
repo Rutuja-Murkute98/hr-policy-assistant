@@ -40,9 +40,9 @@ pytestmark = pytest.mark.integration
 
 ISSUER = "https://sign-in.example"
 AUDIENCE = "helpdesk-client"
-ACME = Tenant(id="acme", company_name="Acme", legal_name="Acme Ltd", hr_email="hr@acme.example",
+ACME = Tenant(id="acme", company_name="Acme", legal_name="Acme Ltd", contact_email="hr@acme.example",
               product_name="Acme HR", logo_initials="A")
-GLOBEX = Tenant(id="globex", company_name="Globex", legal_name="Globex Ltd", hr_email="hr@globex.example",
+GLOBEX = Tenant(id="globex", company_name="Globex", legal_name="Globex Ltd", contact_email="hr@globex.example",
                 product_name="Globex HR", logo_initials="G", document_categories={"Leave_Policy.md": "leave"})
 ACME_POLICY = """# Leave Policy
 
@@ -166,9 +166,9 @@ def client(world, monkeypatch):
     app.state.identity = world.identity
     app.state.count_chunks = lambda: 1
     world.users.create("acme", "alice@acme.example", "employee", "E1001")
-    world.users.create("acme", "harriet@acme.example", "hr_admin")
+    world.users.create("acme", "harriet@acme.example", "admin")
     world.users.create("globex", "bob@globex.example", "employee", "E1001")
-    world.users.create("globex", "gina@globex.example", "hr_admin")
+    world.users.create("globex", "gina@globex.example", "admin")
     with TestClient(app) as test_client:
         yield test_client
     del app.state.identity
@@ -460,7 +460,7 @@ def test_another_tenant_cannot_see_or_decide_an_action(world, client):
     assert owner_rows(world, "SELECT tenant_id FROM hr_leave_requests")[0].tenant_id == "globex"
 
 
-def test_an_hr_admin_only_manages_their_own_organisation(world, client):
+def test_an_admin_only_manages_their_own_organisation(world, client):
     client.post("/admin/users", headers=gina(world), json={"email": "new@globex.example", "employee_id": "E1002"})
     bob_id = next(u["id"] for u in client.get("/admin/users", headers=gina(world)).json() if u["email"].startswith("bob"))
     created = client.post("/admin/api-keys", headers=gina(world), json={"name": "bot"}).json()
@@ -558,7 +558,7 @@ def test_an_employee_cannot_use_admin_routes(world, client):
         assert client.request(method, path, headers=alice(world)).status_code == 403, path
 
 
-def test_an_hr_admin_cannot_use_platform_routes_or_make_a_platform_admin(world, client):
+def test_an_admin_cannot_use_platform_routes_or_make_a_platform_admin(world, client):
     assert client.get("/platform/organisations", headers=harriet(world)).status_code == 403
     assert client.post("/admin/users", headers=harriet(world), json={"email": "a@acme.example", "role": "platform_admin"}).status_code == 422
 
@@ -566,7 +566,7 @@ def test_an_hr_admin_cannot_use_platform_routes_or_make_a_platform_admin(world, 
 def test_a_platform_admin_can_add_an_organisation_but_not_look_inside_another(world, client):
     world.users.create("acme", "pat@acme.example", "platform_admin")
     pat = signed_in(world, "pat@acme.example")
-    body = {"id": "initech", "company_name": "Initech", "legal_name": "Initech Ltd", "hr_email": "hr@initech.example",
+    body = {"id": "initech", "company_name": "Initech", "legal_name": "Initech Ltd", "contact_email": "hr@initech.example",
             "logo_initials": "I", "first_admin_email": "ian@initech.example"}
     assert client.post("/platform/organisations", headers=pat, json=body).status_code == 201
     assert {org["id"] for org in client.get("/platform/organisations", headers=pat).json()} >= {"acme", "globex", "initech"}

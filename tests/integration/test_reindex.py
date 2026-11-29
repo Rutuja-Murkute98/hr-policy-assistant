@@ -25,8 +25,8 @@ pytestmark = pytest.mark.integration
 
 OLD_MODEL, NEW_MODEL = ("fake", "words-64"), ("fake", "words-32")
 NORTHWIND = Tenant(id="northwind", company_name="Northwind", legal_name="Northwind Ltd",
-                   hr_email="hr@northwind.example", product_name="Northwind HR", logo_initials="N")
-CONTOSO = Tenant(id="contoso", company_name="Contoso", legal_name="Contoso Ltd", hr_email="hr@contoso.example",
+                   contact_email="hr@northwind.example", product_name="Northwind HR", logo_initials="N")
+CONTOSO = Tenant(id="contoso", company_name="Contoso", legal_name="Contoso Ltd", contact_email="hr@contoso.example",
                  product_name="Contoso HR", logo_initials="C")
 POLICY = """# Leave Policy
 

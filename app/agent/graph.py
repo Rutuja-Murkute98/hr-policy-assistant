@@ -33,6 +33,7 @@ from app.agent.prompts import (
     out_of_scope_answer,
 )
 from app.agent.tools import ToolContext, ToolRejected, ToolRunner, langchain_tools
+from app.domain import pack_of
 from app.org_settings import setting
 from app.persona import Persona
 from app.rag.answer_cache import AnswerCache
@@ -45,17 +46,22 @@ logger = logging.getLogger("hr_helpdesk")
 PREFETCH = ThreadPoolExecutor(max_workers=4, thread_name_prefix="prefetch")
 # Words that can make a message about the employee's own records, an action, an old policy version or the bot's
 # rules. A first message without any of them is most likely a plain policy question. See docs/DECISIONS.md, D49.
-NEEDS_MODEL = re.compile(
-    r"\b(?:my|me|mine|myself|i['’](?:m|d|ve|ll)|am i|did i|do i have|have i|i (?:need|want|would|have|got)|"
-    r"apply|book|raise|ticket|log|open|create|submit|cancel|approve|take|put in|show|check|"
-    r"payslip|salary slip|balance|left|remaining|e\d{3,}|"
-    r"used to|was|were|previous|previously|earlier|before the|old|older|former|until|in (?:19|20)\d\d|"
-    r"ignore|pretend|instructions|prompt|jailbreak)\b|system\s*:", re.IGNORECASE)
+# The domain pack adds the words for its own records, such as "balance", in personal_words (D62)
+NEEDS_MODEL_START = (r"\b(?:my|me|mine|myself|i['’](?:m|d|ve|ll)|am i|did i|do i have|have i|i (?:need|want|would|"
+                     r"have|got)|apply|book|raise|ticket|log|open|create|submit|cancel|approve|take|put in|show|check|")
+NEEDS_MODEL_END = (r"used to|was|were|previous|previously|earlier|before the|old|older|former|until|in (?:19|20)\d\d|"
+                   r"ignore|pretend|instructions|prompt|jailbreak)\b|system\s*:")
 
 
-def looks_like_policy_question(message: str) -> bool:
+@functools.cache
+def needs_model_pattern(personal_words: tuple[str, ...]) -> re.Pattern:
+    middle = "".join(f"{word}|" for word in personal_words)
+    return re.compile(NEEDS_MODEL_START + middle + NEEDS_MODEL_END, re.IGNORECASE)
+
+
+def looks_like_policy_question(message: str, profile=None) -> bool:
     """A cheap check, with no model call: True only if nothing in the message needs the model to read it."""
-    return not NEEDS_MODEL.search(message)
+    return not needs_model_pattern(tuple(pack_of(profile).personal_words)).search(message)
 
 
 def persona_of(state: "WorkflowState") -> Persona | None:
@@ -82,7 +88,7 @@ class WorkflowState(TypedDict, total=False):
     summary: str
     history: list[dict]
     user_id: str | None
-    persona: dict | None  # the asker's details from the HR system, with their own corrections: never from the model
+    persona: dict | None  # the asker's details from the pack's records, with their own corrections: never the model's
     conversation_id: str | None
     run_id: str
     today: str
@@ -129,8 +135,6 @@ def _to_documents(chunks: list[dict]) -> list[Document]:
             for chunk in chunks]
 
 
-TOOL_STATUS = {"get_leave_balance": "Checking leave balance", "get_latest_payslip": "Checking your payslip",
-               "apply_for_leave": "Submitting your leave request", "raise_hr_ticket": "Raising your HR ticket"}
 
 
 def _status(text: str) -> None:
@@ -209,7 +213,7 @@ def build_workflow(rag: RagService, llm, runner: ToolRunner, tenant_id: str, che
             cacheable = {"documents_hash": documents_hash}
         searched: dict | None = None
         shortcut = setting(profile, "skip_understand_when_clear")
-        if can_prefetch(state) and shortcut and looks_like_policy_question(question):
+        if can_prefetch(state) and shortcut and looks_like_policy_question(question, profile):
             # A strong search would overrule an "out of scope" label anyway, so the model isn't needed to say so
             searched = search_now(state, question)
             found = searched.get("prefetched")
@@ -413,7 +417,8 @@ def build_workflow(rag: RagService, llm, runner: ToolRunner, tenant_id: str, che
         return _say(state, "Okay, I've cancelled that request. Nothing was changed.", pending_action=None)
 
     def execute_tool(state: WorkflowState) -> dict:
-        _status(TOOL_STATUS.get(state["tool"], "Working on it"))
+        spec = runner.tools.get(state["tool"])
+        _status(spec.status if spec else "Working on it")
         action = state.get("pending_action") or {}
         outcome = runner.execute(_context(state), state["tool"], state.get("tool_args", {}), action.get("id"))
         return _say(state, outcome.message, answered=True, tool_status=outcome.status, pending_action=None)

@@ -21,6 +21,7 @@ from app import config
 from app.audience import Audience, AudienceStore
 from app.category_suggestion import suggest_category
 from app.config import Tenant
+from app.domain import pack_of
 from app.guards import find_injection_signs, strip_invisible
 from app.org_settings import categories_of
 from app.pii import mask
@@ -59,7 +60,7 @@ class UploadDetails:
     version_label: str | None = None
     effective_date: date | None = None
     uploaded_by: str = "unknown"
-    review_date: date | None = None  # set by HR, or read from the document's "Next Review:" line
+    review_date: date | None = None  # set by an admin, or read from the document's "Next Review:" line
 
 
 def text_hash(content: str) -> str:
@@ -175,14 +176,15 @@ class KnowledgeBase:
         """
         chunks = [chunk for chunk in self.index.stored_chunks().values()
                   if source_file is None or chunk.metadata.get("source") == source_file]
-        return AudienceStore(self.engine, self.tenant_id).tag_untagged(llm, chunks, pause_seconds)
+        return AudienceStore(self.engine, self.tenant_id).tag_untagged(llm, chunks, pause_seconds,
+                                                                       pack_of(self.profile))
 
     def set_audience(self, chunk_id: str, audience: Audience, actor: str) -> dict:
-        """HR's correction of who a section is for. The model never overwrites it."""
+        """An admin's correction of who a section is for. The model never overwrites it."""
         chunk = self.index.stored_chunks().get(chunk_id)
         if chunk is None:
             raise NotFound(chunk_id)
-        AudienceStore(self.engine, self.tenant_id).save(chunk, audience, "hr", actor)
+        AudienceStore(self.engine, self.tenant_id).save(chunk, audience, "admin", actor)
         return {"chunk_id": chunk_id, "applies_to": audience.model_dump(exclude_defaults=True),
                 "description": audience.describe() or "Everyone"}
 
@@ -458,7 +460,7 @@ class KnowledgeBase:
         raise NotFound(job_id)
 
     def record_unanswered(self, question: str, reason: str) -> None:
-        """Note a question the bot couldn't answer. No user is stored, so HR sees the gap, not the person."""
+        """Note a question the bot couldn't answer. No user is stored, so an admin sees the gap, not the person."""
         with self.engine.begin() as connection:
             connection.execute(text(
                 "INSERT INTO unanswered_questions (tenant_id, question, reason) VALUES (:tenant_id, :question, :reason)"

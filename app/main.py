@@ -81,7 +81,7 @@ async def lifespan(app: FastAPI):
         close()
 
 
-app = FastAPI(title="HR Helpdesk RAG", lifespan=lifespan)
+app = FastAPI(title="Helpdesk RAG", lifespan=lifespan)
 app.include_router(admin_router)
 app.include_router(accounts_router)
 app.include_router(accounts_admin_router)
@@ -108,7 +108,7 @@ class AskRequest(BaseModel):
     # Earlier messages in this chat, oldest first. The server keeps no chat history itself.
     history: list[ChatMessage] = Field(default_factory=list, max_length=config.MAX_HISTORY_MESSAGES)
     filters: Filters = Field(default_factory=Filters)
-    # The person's own corrections to their HR details, which change which rules are preferred, never what they can do
+    # The person's own corrections to their details, which change which rules are preferred, never what they can do
     about_me: Persona | None = None
 
 

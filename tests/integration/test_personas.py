@@ -43,7 +43,7 @@ def wfh(shared, monkeypatch):
     apply_documents(shared.index, plan, changed, wait_seconds=0)
     store = AudienceStore(shared.engine, config.TENANT_ID)
     probation = next(chunk for chunk in chunks if "Probation" in chunk.id)
-    store.save(probation, Audience(probation="on_probation"), "hr", "hr-admin")
+    store.save(probation, Audience(probation="on_probation"), "admin", "hr-admin")
     monkeypatch.setattr(config, "AUDIENCE_WEIGHT", 1.0)  # the tiny corpus' scores are close, so make the order clear
     yield store
     with shared.engine.begin() as connection:

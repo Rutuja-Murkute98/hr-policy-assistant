@@ -23,10 +23,11 @@ TOKEN_PREFIX = "hrs_"
 MAX_PASSWORD_CHARS = 128  # a very long password would only make hashing slow
 CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # no 0/O or 1/I/L, as a code may be read out or retyped
 BAD_SIGN_IN = "That email and password don't match. Please try again."
-BAD_CODE = "That email and set-up code don't match, or the code has expired. Please ask your HR team for a new one."
-ALREADY_REGISTERED = ("That email is already registered. Please sign in. If HR added you, or you've forgotten "
-                      "your password, ask your HR team for a set-up code.")
-INACTIVE = "This account isn't active. Please contact your HR team."
+BAD_CODE = ("That email and set-up code don't match, or the code has expired. "
+            "Please ask your administrator for a new one.")
+ALREADY_REGISTERED = ("That email is already registered. Please sign in. If an admin added you, or you've "
+                      "forgotten your password, ask your administrator for a set-up code.")
+INACTIVE = "This account isn't active. Please contact your administrator."
 # The most common choices that are long enough to pass the length check
 COMMON_PASSWORDS = frozenset({
     "1234567890", "12345678910", "123456789012", "0123456789", "1111111111", "0000000000", "qwertyuiop",
@@ -103,11 +104,11 @@ class PasswordAccounts:
     def sign_up(self, email: str, password: str, display_name: str, remember: bool = False) -> SignedIn:
         """Create an employee account in the default organisation, and sign them in.
 
-        The role is always employee, and there's no link to HR records: an email here isn't proven, so
-        it can't be allowed to claim anything. An HR admin can link the account to an employee later.
+        The role is always employee, and there's no link to employee records: an email here isn't proven, so
+        it can't be allowed to claim anything. An admin can link the account to an employee later.
         """
         if not config.ALLOW_SIGNUP:
-            raise AccountProblem("Creating an account isn't switched on here. Please ask your HR team.")
+            raise AccountProblem("Creating an account isn't switched on here. Please ask your administrator.")
         email, display_name = email.strip(), " ".join(display_name.split())
         if not display_name:
             raise AccountProblem("Please enter your name.")
@@ -176,7 +177,7 @@ class PasswordAccounts:
             ), {"hash": hash_key(token)})
 
     def issue_setup_code(self, tenant_id: str, user_id: str) -> str | None:
-        """Make a one-time code for setting a password, for someone HR added or who has forgotten theirs.
+        """Make a one-time code for setting a password, for someone an admin added or who has forgotten theirs.
 
         Only for this organisation's own people, and not for a platform admin, who works across organisations.
         """

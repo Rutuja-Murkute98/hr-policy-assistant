@@ -17,7 +17,7 @@ class SourceFile:
 
 
 class ConnectorError(Exception):
-    """The source couldn't be read. The message is safe to show an HR admin."""
+    """The source couldn't be read. The message is safe to show an admin."""
 
 
 class Connector(Protocol):

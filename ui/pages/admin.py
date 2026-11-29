@@ -280,7 +280,7 @@ def show_users() -> None:
     with st.form("add_user", clear_on_submit=True):
         email = st.text_input("Work email")
         employee_id = st.text_input("Employee ID (optional)", help="Links this person to their HR records")
-        role = st.selectbox("Role", ["employee", "hr_admin"])
+        role = st.selectbox("Role", ["employee", "admin"])
         if st.form_submit_button("Add person", type="primary"):
             _, problem = call_api("POST", "/admin/users", json={"email": email.strip(), "role": role,
                                                                 "employee_id": employee_id.strip() or None})
@@ -397,8 +397,9 @@ def show_audit() -> None:
 TONES = {"neutral": "Plain", "friendly": "Friendly", "formal": "Formal"}
 LENGTHS = {"short": "Short", "normal": "Normal", "detailed": "Detailed"}
 SETTING_NAMES = {
-    "company_name": "Company name", "legal_name": "Legal name", "hr_email": "HR email", "product_name": "Product name",
-    "logo_initials": "Logo initials", "categories": "Categories", "default_category": "Default category",
+    "company_name": "Company name", "legal_name": "Legal name", "contact_email": "Contact email",
+    "product_name": "Product name", "logo_initials": "Logo initials", "categories": "Categories",
+    "default_category": "Default category",
     "chat_model": "Answer model", "temperature": "Temperature", "min_confidence": "Evidence needed to answer",
     "min_chunk_confidence": "Evidence needed per excerpt", "grade_min_confidence": "Reword searches below",
     "out_of_scope_override_confidence": "Answer off-topic-looking questions above",
@@ -442,7 +443,7 @@ def show_settings() -> None:
         new["legal_name"] = right.text_input("Legal name", values["legal_name"], max_chars=150)
         new["product_name"] = left.text_input("Product name", values["product_name"], max_chars=60)
         new["logo_initials"] = right.text_input("Logo initials", values["logo_initials"], max_chars=3)
-        new["hr_email"] = st.text_input("HR email", values["hr_email"], max_chars=200)
+        new["contact_email"] = st.text_input("Contact email", values["contact_email"], max_chars=200)
 
         st.subheader("Answers")
         left, right = st.columns(2)
@@ -453,8 +454,8 @@ def show_settings() -> None:
                                                format_func=LENGTHS.get)
         new["refusal_wording"] = st.text_area(
             "Refusal wording", values["refusal_wording"], max_chars=400,
-            placeholder="Leave empty for the standard wording, which gives the HR email.",
-            help="What the bot says when the policies don't answer a question. {hr_email} and {company_name} "
+            placeholder="Leave empty for the standard wording, which gives the contact email.",
+            help="What the bot says when the policies don't answer a question. {contact_email} and {company_name} "
                  "are filled in.")
 
         st.subheader("Topics")
@@ -545,7 +546,7 @@ def show_audiences() -> None:
                 st.rerun()
     limited = [row for row in sections if row["description"] != "Everyone"]
     st.dataframe([{"Policy": row["file"], "Section": section_name(row["chunk_id"]), "Applies to": row["description"],
-                   "Checked by": "HR" if row["source"] == "hr" else "Model"} for row in limited],
+                   "Checked by": "Admin" if row["source"] == "admin" else "Model"} for row in limited],
                  hide_index=True, use_container_width=True)
     st.caption(f"{len(limited)} of {len(sections)} checked sections apply to some employees only. "
                "The rest are for everyone.")

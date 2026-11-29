@@ -1,6 +1,6 @@
 # Optional: running on AWS or GCP
 
-[DEPLOY.md](../DEPLOY.md) puts the helpdesk on free services. Use this guide if you outgrow them: for example, if you need
+[DEPLOY.md](DEPLOY.md) puts the helpdesk on free services. Use this guide if you outgrow them: for example, if you need
 the API to stay awake, a private network, or a region of your choice for real data. No Kubernetes is needed.
 
 > **None of this has been run.** There's no AWS or GCP account behind this guide, and the Docker images haven't been built

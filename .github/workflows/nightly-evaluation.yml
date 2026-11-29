@@ -79,7 +79,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .cache/index
-          key: index-${{ hashFiles('policies/**', 'pipeline/**', 'migrations/**', 'app/rag/store.py', 'config/tenant.toml', 'app/config.py') }}
+          key: index-${{ hashFiles('domains/hr/documents/**', 'pipeline/**', 'migrations/**', 'app/rag/store.py', 'config/tenant.toml', 'app/config.py') }}
       - name: Restore the saved index
         if: steps.key.outputs.skip != 'true' && steps.index.outputs.cache-hit == 'true'
         env:

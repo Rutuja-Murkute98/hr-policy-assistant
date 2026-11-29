@@ -3,7 +3,7 @@
 A clash check looks for sentences that state a figure, such as a number of days or an amount, and share most of their
 words with a sentence elsewhere that states a different figure. Those pairs of sections go to the answer model, in
 batches, with the matching sentences and their headings. Every verdict is kept against hashes of both texts, so a pair
-is never asked about twice, and HR decides what to do with each clash. No embedding is made.
+is never asked about twice, and an admin decides what to do with each clash. No embedding is made.
 """
 import hashlib
 import logging
@@ -15,7 +15,7 @@ from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
-from app.domain import DomainPack, load_pack
+from app.domain import DomainPack, load_pack, pack_of
 from app.guards import fence_excerpt
 from app.knowledge import KnowledgeBase, NotFound
 from pipeline.chunk_documents import split_into_sections
@@ -53,7 +53,7 @@ class PairVerdicts(BaseModel):
 class ChangeSummary(BaseModel):
     """What changed between two versions of a policy."""
 
-    summary: str = Field(description="Two to four plain sentences for HR")
+    summary: str = Field(description="Two to four plain sentences for the people who manage the policies")
 
 
 def text_hash(content: str) -> str:
@@ -128,6 +128,7 @@ class PolicyChecks:
         self.knowledge = knowledge
         self.engine = knowledge.engine
         self.tenant_id = knowledge.tenant_id
+        self.pack = pack_of(knowledge.profile)
 
     # Clashes
 
@@ -168,7 +169,7 @@ class PolicyChecks:
                 "explanation) VALUES (:tenant_id, :a, :b, :hash_a, :hash_b, :file_a, :file_b, :verdict, :explanation) "
                 "ON CONFLICT (tenant_id, chunk_a, chunk_b) DO UPDATE SET hash_a = EXCLUDED.hash_a, "
                 "hash_b = EXCLUDED.hash_b, verdict = EXCLUDED.verdict, explanation = EXCLUDED.explanation, "
-                "status = 'open', decided_by = '', checked_at = now()"  # changed text, so HR looks again
+                "status = 'open', decided_by = '', checked_at = now()"  # changed text, so an admin looks again
             ), {"tenant_id": self.tenant_id, "a": first.id, "b": second.id, "hash_a": text_hash(first.page_content),
                 "hash_b": text_hash(second.page_content), "file_a": first.metadata.get("source", ""),
                 "file_b": second.metadata.get("source", ""), "verdict": "clash" if verdict.clash else "fine",
@@ -186,7 +187,7 @@ class PolicyChecks:
                 time.sleep(pause_seconds)  # the free tier allows 15 calls a minute
             batch = pairs[start:start + PAIRS_PER_CALL]
             try:
-                result = llm.with_structured_output(PairVerdicts).invoke(pair_messages(batch))
+                result = llm.with_structured_output(PairVerdicts).invoke(pair_messages(batch, self.pack))
             except Exception as error:  # a busy or used-up model: these pairs stay unjudged, and are asked next time
                 logger.warning("Clash check: a batch of %d pairs failed: %s", len(batch), type(error).__name__)
                 failed += len(batch)
@@ -215,7 +216,7 @@ class PolicyChecks:
                 for row in rows if row.chunk_a in chunks and row.chunk_b in chunks]
 
     def decide(self, chunk_a: str, chunk_b: str, status: str, actor: str) -> None:
-        """HR's decision on a clash: resolved, as a policy was fixed, or dismissed, as it isn't one."""
+        """An admin's decision on a clash: resolved, as a policy was fixed, or dismissed, as it isn't one."""
         first, second = sorted((chunk_a, chunk_b))
         with self.engine.begin() as connection:
             found = connection.execute(text(
@@ -237,7 +238,7 @@ class PolicyChecks:
             ), {**self.knowledge._scope, "file": source_file}).all()
         if len(rows) < 2 or rows[0].status != "current" or rows[0].change_summary:
             return None
-        messages = change_messages(rows[1].content, rows[0].content)
+        messages = change_messages(rows[1].content, rows[0].content, self.pack)
         summary = ("Only the policy's details changed, such as its title, category or dates." if messages is None
                    else " ".join(llm.with_structured_output(ChangeSummary).invoke(messages).summary.split())[:1200])
         with self.engine.begin() as connection:

@@ -25,7 +25,10 @@ def tenant() -> dict:
     """Read the company details. The chat screen doesn't install the API's packages, so it reads the file itself."""
     path = setting("TENANT_CONFIG_FILE") or PROJECT_ROOT / "config" / "tenant.toml"
     with Path(path).open("rb") as file:
-        return tomllib.load(file)
+        details = tomllib.load(file)
+    if "hr_email" in details:  # a tenant file from before D62
+        details.setdefault("contact_email", details.pop("hr_email"))
+    return details
 
 
 def demo_employees() -> dict[str, str]:

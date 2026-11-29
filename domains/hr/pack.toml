@@ -3,9 +3,11 @@
 id = "hr"
 name = "HR"
 description = "Answers employees' questions from HR policies, and handles leave, payslips and HR tickets."
-documents = "../../policies"                        # the sample documents, from this folder
+documents = "documents"            # the sample documents, from this folder
 evaluation = "../../evaluation/data/golden_set.json"  # the evaluation set, from this folder
 categories = ["benefits", "career", "conduct", "exit", "general", "joining", "leave", "payroll"]
+# Words, as regular expressions, that make a message likely to be about the employee's own records
+personal_words = ['payslip', 'salary slip', 'balance', 'left', 'remaining', 'e\d{3,}']
 
 [wording]
 fallback = "I couldn't find this in the HR policies. Please contact the HR helpdesk at {contact_email}."

@@ -16,7 +16,7 @@ from evaluation.run_eval import REPORTS, save_json
 from evaluation.test_documents import parse, to_docx, to_pdf
 from pipeline.extract import add_headings, from_docx, from_pdf
 
-POLICIES = Path("policies")
+POLICIES = Path("domains/hr/documents")
 TABLE_DOCUMENTS = Path(__file__).parent / "data" / "table_documents"
 
 

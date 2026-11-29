@@ -91,7 +91,7 @@ class ChatWorkflow:
         self.llm = llm
         self.tenant_id = tenant_id
         self.today = today
-        self.public_emails = (rag.profile.hr_email,)
+        self.public_emails = (rag.profile.contact_email,)
         self.conversations = ConversationStore(scoped, tenant_id, self.public_emails)
         self.actions = PendingActions(scoped, tenant_id)
         pack = pack_of(rag.profile)
@@ -178,13 +178,13 @@ class ChatWorkflow:
             logger.info("Removed %s conversations past the retention period", removed)
 
     def persona_for(self, user_id: str | None, correction: Persona | None = None) -> Persona | None:
-        """The asker's details from the HR system, with their own corrections. None if nothing is known."""
+        """The asker's details from the pack's records, with their own corrections. None if nothing is known."""
         if not user_id:
             return None
         try:
             persona = self.runner.backend.persona(user_id, self.today()).corrected(correction)
         except Exception:
-            # Answers work without these details, so an HR system failure shouldn't stop them
+            # Answers work without these details, so a records system failure shouldn't stop them
             logger.exception("Couldn't read the asker's details, so the answer is the general one")
             persona = Persona().corrected(correction)
         return persona if persona.is_known() else None
@@ -237,7 +237,7 @@ class ChatWorkflow:
             self._forget_run(run_id)
         if user_id and conversation_id:
             answer.message_id = self.conversations.add_message(user_id, conversation_id, "assistant", answer.answer)
-            summarise_if_long(self.conversations, self.llm, user_id, conversation_id)
+            summarise_if_long(self.conversations, self.llm, user_id, conversation_id, pack_of(self.rag.profile))
         # The wording of a question is kept here too, so someone who chose not to save their chats is left out
         if save_history and answer.abstain_reason in ("no_evidence", "model_abstained"):
             self.knowledge.record_unanswered(answer.question_used or question, answer.abstain_reason)

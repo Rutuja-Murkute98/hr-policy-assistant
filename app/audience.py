@@ -1,7 +1,7 @@
 """Who each policy section applies to, and whether it fits the person asking. See docs/DECISIONS.md, D55.
 
-The answer model tags a whole document at a time, and only its untagged sections. HR can correct any tag, and the model
-never overwrites a correction. A tag only changes the order of search results: nothing is hidden because of it.
+The answer model tags a whole document at a time, and only its untagged sections. An admin can correct any tag, and the
+model never overwrites a correction. A tag only changes the order of search results: nothing is hidden because of it.
 """
 import hashlib
 import json
@@ -110,7 +110,7 @@ class SectionTag(BaseModel):
 
 
 class DocumentTags(BaseModel):
-    """Who each section of an HR policy is limited to. Leave out sections that apply to everyone."""
+    """Who each section of a policy is limited to. Leave out sections that apply to everyone."""
 
     sections: list[SectionTag] = Field(default_factory=list)
 
@@ -137,7 +137,7 @@ def clean_tag(tag: SectionTag) -> Audience:
         "probation": probation if probation in ("on_probation", "confirmed") else None})
 
 
-def tag_sections(llm, chunks: list[Document]) -> dict[str, Audience]:
+def tag_sections(llm, chunks: list[Document], pack: DomainPack | None = None) -> dict[str, Audience]:
     """Ask the model who each of one document's sections is for. Every section gets an answer, often everyone."""
     tags: dict[str, Audience] = {chunk.id or "": Audience() for chunk in chunks}
     batch: list[Document] = []
@@ -145,7 +145,7 @@ def tag_sections(llm, chunks: list[Document]) -> dict[str, Audience]:
     for chunk in [*chunks, None]:
         length = len(chunk.page_content[:SECTION_CHARS]) if chunk else 0
         if batch and (chunk is None or size + length > DOCUMENT_CHARS):
-            result = llm.with_structured_output(DocumentTags).invoke(tag_messages(batch))
+            result = llm.with_structured_output(DocumentTags).invoke(tag_messages(batch, pack))
             for tag in result.sections:
                 if 1 <= tag.section <= len(batch):
                     tags[batch[tag.section - 1].id or ""] = clean_tag(tag)
@@ -181,15 +181,15 @@ class AudienceStore:
         return [chunk for chunk in chunks if chunk.id not in tagged]
 
     def save(self, chunk: Document, audience: Audience, source: str, actor: str = "") -> bool:
-        """Store a tag. The model's never replaces HR's for the same text. Returns whether it was stored."""
+        """Store a tag. The model's never replaces an admin's for the same text. Returns whether it was stored."""
         with self.engine.begin() as connection:
             return connection.execute(text(
                 "INSERT INTO section_audiences (tenant_id, chunk_id, source_file, text_hash, applies_to, source, "
                 "updated_by) VALUES (:tenant_id, :chunk_id, :file, :hash, CAST(:applies_to AS jsonb), :source, :actor) "
                 "ON CONFLICT (tenant_id, chunk_id) DO UPDATE SET source_file = EXCLUDED.source_file, "
                 "text_hash = EXCLUDED.text_hash, applies_to = EXCLUDED.applies_to, source = EXCLUDED.source, "
-                "updated_by = EXCLUDED.updated_by, updated_at = now() WHERE EXCLUDED.source = 'hr' "
-                "OR section_audiences.source <> 'hr' OR section_audiences.text_hash <> EXCLUDED.text_hash"
+                "updated_by = EXCLUDED.updated_by, updated_at = now() WHERE EXCLUDED.source = 'admin' "
+                "OR section_audiences.source <> 'admin' OR section_audiences.text_hash <> EXCLUDED.text_hash"
             ), {"tenant_id": self.tenant_id, "chunk_id": chunk.id, "file": chunk.metadata.get("source", ""),
                 "hash": text_hash(chunk), "applies_to": json.dumps(audience.model_dump(exclude_defaults=True)),
                 "source": source, "actor": actor}).rowcount > 0
@@ -207,7 +207,8 @@ class AudienceStore:
                  "source": row.source, "updated_by": row.updated_by, "updated_at": row.updated_at.isoformat()}
                 for row in rows]
 
-    def tag_untagged(self, llm, chunks: list[Document], pause_seconds: float = 0.0) -> int:
+    def tag_untagged(self, llm, chunks: list[Document], pause_seconds: float = 0.0,
+                     pack: DomainPack | None = None) -> int:
         """Tag every section that has no tag for its current text, one call per document. Returns how many.
 
         pause_seconds waits between documents, to stay under a free tier's calls per minute.
@@ -219,7 +220,7 @@ class AudienceStore:
         for number, (source_file, sections) in enumerate(sorted(by_file.items())):
             if number and pause_seconds:
                 time.sleep(pause_seconds)
-            for chunk_id, audience in tag_sections(llm, sections).items():
+            for chunk_id, audience in tag_sections(llm, sections, pack).items():
                 chunk = next(chunk for chunk in sections if chunk.id == chunk_id)
                 done += self.save(chunk, audience, "model")
             logger.info("Tagged %d sections of %s", len(sections), source_file)

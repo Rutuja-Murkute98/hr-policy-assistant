@@ -20,7 +20,7 @@ GOOD_PASSWORD = "a-long-test-phrase"
 SESSION = {"user_id": "u1", "email": "asha@example.test", "display_name": "Asha Rao", "role": "employee",
            "tenant_id": "default",
            "organisation": {"company_name": "Globex <b>Ltd</b>", "product_name": "Globex HR", "logo_initials": "G",
-                            "hr_email": "hr@globex.example", "legal_name": "Globex", "default_category": "general",
+                            "contact_email": "hr@globex.example", "legal_name": "Globex", "default_category": "general",
                             "document_categories": {}, "id": "default"}}
 SIGNED_IN = {"token": "hrs_test", "max_age_seconds": 100, "session": SESSION}
 

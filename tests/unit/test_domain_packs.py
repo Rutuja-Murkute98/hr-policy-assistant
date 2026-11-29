@@ -1,5 +1,6 @@
 """Domain packs: the HR pack's prompts are the ones the code had before the move, and a broken pack is refused. D62."""
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -44,7 +45,7 @@ def test_an_organisation_without_a_domain_uses_hr():
 
 def test_only_the_three_named_details_are_filled_in():
     class Profile:
-        company_name, legal_name, hr_email = "Acme", "Acme Ltd", "help@acme.test"
+        company_name, legal_name, contact_email = "Acme", "Acme Ltd", "help@acme.test"
 
     assert fill("{company_name} {legal_name} {contact_email} {other}", Profile()) == "Acme Acme Ltd help@acme.test {other}"
 
@@ -104,3 +105,30 @@ def test_a_pack_without_tools_offers_none(packs):
     domain.tools_of.cache_clear()
     assert domain.tools_of("it") is None
     domain.tools_of.cache_clear()
+
+
+# What counts as HR wording: naming HR, its systems or its records. Words any workplace uses, such as employee,
+# policy or probation, aren't HR's alone, and stay in the shared code. The old name hr_email is still read from tenant
+# files and saved wording from before D62, so only the new name is checked.
+HR_WORDING = re.compile(r"\bHR\b|\bHRMS\b|[Hh]uman [Rr]esources|payslip|[Pp]ayroll|hr_admin|leave balance|"
+                        r"apply_for_leave|raise_hr_ticket|get_latest_payslip")
+
+
+def test_nothing_in_the_shared_code_is_hr_wording():
+    app_folder = Path(__file__).parents[2] / "app"
+    found = [f"{path.relative_to(app_folder.parent)}:{number}: {line.strip()}"
+             for path in sorted(app_folder.rglob("*.py"))
+             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1)
+             if HR_WORDING.search(line)]
+    assert found == []
+
+
+def test_the_hr_quick_check_is_the_pattern_it_always_was():
+    from app.agent.graph import needs_model_pattern
+
+    before = (r"\b(?:my|me|mine|myself|i['’](?:m|d|ve|ll)|am i|did i|do i have|have i|i (?:need|want|would|have|got)|"
+              r"apply|book|raise|ticket|log|open|create|submit|cancel|approve|take|put in|show|check|"
+              r"payslip|salary slip|balance|left|remaining|e\d{3,}|"
+              r"used to|was|were|previous|previously|earlier|before the|old|older|former|until|in (?:19|20)\d\d|"
+              r"ignore|pretend|instructions|prompt|jailbreak)\b|system\s*:")
+    assert needs_model_pattern(tuple(load_pack("hr").personal_words)).pattern == before

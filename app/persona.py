@@ -1,7 +1,7 @@
-"""Who is asking: the details that decide which HR rules apply to them. See docs/DECISIONS.md, D56.
+"""Who is asking: the details that decide which rules apply to them. See docs/DECISIONS.md, D56.
 
-They come from the HR system, never from the model. The employee can correct them on the chat screen, which only changes
-which sections search prefers and how the answer is worded.
+They come from the domain pack's records, never from the model. The employee can correct them on the chat screen,
+which only changes which sections search prefers and how the answer is worded.
 """
 from typing import Literal
 
@@ -28,7 +28,7 @@ class Persona(BaseModel):
         return any(value is not None for value in self.model_dump().values())
 
     def corrected(self, correction: "Persona | None") -> "Persona":
-        """The employee's own corrections win over the HR record, detail by detail."""
+        """The employee's own corrections win over the record, detail by detail."""
         if correction is None:
             return self
         return self.model_copy(update=correction.model_dump(exclude_none=True))

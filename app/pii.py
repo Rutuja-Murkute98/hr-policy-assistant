@@ -37,7 +37,7 @@ def _mask_card(match: re.Match) -> str:
 def mask(text: str, keep: Iterable[str] = ()) -> str:
     """Replace personal data with a label saying what kind it was, so the sentence still makes sense.
 
-    keep lists email addresses that are public, such as the HR helpdesk's.
+    keep lists email addresses that are public, such as the organisation's contact address.
     """
     if not text:
         return text

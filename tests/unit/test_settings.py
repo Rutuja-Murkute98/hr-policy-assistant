@@ -59,7 +59,7 @@ def test_tenant_file_is_valid_and_lists_every_policy():
     assert files == set(tenant.document_categories)
 
 
-@pytest.mark.parametrize("change", [{"hr_email": "not-an-email"}, {"id": "Has Spaces"}, {"company_name": ""}])
+@pytest.mark.parametrize("change", [{"contact_email": "not-an-email"}, {"id": "Has Spaces"}, {"company_name": ""}])
 def test_bad_tenant_details_are_rejected(change):
     values = tenant.model_dump() | change
     with pytest.raises(ValidationError):
@@ -69,7 +69,7 @@ def test_bad_tenant_details_are_rejected(change):
 def test_another_tenant_file_can_be_loaded(tmp_path):
     file = tmp_path / "other.toml"
     file.write_text(
-        'id = "acme"\ncompany_name = "Acme"\nlegal_name = "Acme Ltd."\nhr_email = "hr@acme.test"\n'
+        'id = "acme"\ncompany_name = "Acme"\nlegal_name = "Acme Ltd."\ncontact_email = "hr@acme.test"\n'
         'product_name = "Acme HR"\nlogo_initials = "AC"\n', encoding="utf-8")
     assert load_tenant(file).company_name == "Acme"
 

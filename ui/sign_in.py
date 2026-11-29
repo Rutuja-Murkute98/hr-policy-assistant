@@ -304,7 +304,7 @@ def _show_sign_in_page(url: str) -> None:
                     _show_sign_in_form(url, remember_days)
                     st.button("Forgot your password, or have a set-up code?", type="tertiary", on_click=_set_reset,
                               args=(True,), key="auth_forgot")
-            email = html.escape(company["hr_email"])
+            email = html.escape(company["contact_email"])
             st.markdown(f'<div class="auth-help">Need help? Contact HR at <a href="mailto:{email}">{email}</a></div>',
                         unsafe_allow_html=True)
 

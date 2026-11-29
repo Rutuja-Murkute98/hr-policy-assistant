@@ -7,3 +7,11 @@ docs
 evaluation
 tests
 __pycache__
+
+.claude
+.github
+.mypy_cache
+.pytest_cache
+.ruff_cache
+.playwright-mcp
+backups

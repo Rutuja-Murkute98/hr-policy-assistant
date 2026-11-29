@@ -21,7 +21,7 @@ class ConversationStore:
     def __init__(self, engine: Engine | TenantEngine, tenant_id: str, public_emails: tuple[str, ...] = ()):
         self.engine = tenant_scoped(engine, tenant_id)
         self.tenant_id = tenant_id
-        self.public_emails = public_emails  # such as the HR helpdesk's, which answers mention
+        self.public_emails = public_emails  # such as the organisation's contact address, which answers mention
 
     def _owner(self, user_id: str, **extra) -> dict:
         return {"tenant_id": self.tenant_id, "user_id": user_id, **extra}
@@ -158,14 +158,15 @@ def build_summary_messages(previous: str, older: list[dict], pack: DomainPack | 
             HumanMessage(content=f"{earlier}More of the chat:\n{chat}")]
 
 
-def summarise_if_long(store: ConversationStore, llm, user_id: str, conversation_id: str) -> None:
+def summarise_if_long(store: ConversationStore, llm, user_id: str, conversation_id: str,
+                      pack: DomainPack | None = None) -> None:
     """Keep prompts small by folding older messages into a summary. Failure only means no new summary."""
     older = store.needs_summary(user_id, conversation_id)
     if not older:
         return
     previous, _ = store.context(user_id, conversation_id, 0)
     try:
-        summary = llm.invoke(build_summary_messages(previous, older)).text.strip()
+        summary = llm.invoke(build_summary_messages(previous, older, pack)).text.strip()
     except Exception:
         logger.exception("Summarising a conversation failed, so it was skipped")
         return

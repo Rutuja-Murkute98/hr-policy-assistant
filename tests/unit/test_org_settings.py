@@ -22,7 +22,7 @@ from app.rag.retrieval import Candidate, keep_usable, select_chunks
 from tests.unit.test_providers import FakeModel, fake_packages  # noqa: F401
 from tests.unit.test_rag_service import make_chunk
 
-ACME = Tenant(id="acme", company_name="Acme", legal_name="Acme Ltd", hr_email="hr@acme.example",
+ACME = Tenant(id="acme", company_name="Acme", legal_name="Acme Ltd", contact_email="hr@acme.example",
               product_name="Acme HR", logo_initials="A", document_categories={"Leave_Policy.md": "leave"})
 
 
@@ -51,7 +51,7 @@ def test_an_organisations_own_value_wins(monkeypatch):
 
 @pytest.mark.parametrize("changes", [
     {"min_confidence": -1}, {"min_confidence": 11}, {"retrieve_k": 0}, {"temperature": 3},
-    {"tone": "rude"}, {"answer_length": "essay"}, {"hr_email": "not an email"}, {"logo_initials": "ABCD"},
+    {"tone": "rude"}, {"answer_length": "essay"}, {"contact_email": "not an email"}, {"logo_initials": "ABCD"},
     {"company_name": ""}, {"refusal_wording": "x" * 401}, {"categories": []}, {"categories": ["Leave Policy"]},
     {"categories": ["leave", "LEAVE"]}, {"default_category": "9lives"}, {"api_key": "secret"},
     {"llm_provider": "openai"}, {"embedding_model": "other"},
@@ -91,8 +91,8 @@ def test_stored_values_that_are_no_longer_valid_are_ignored_not_fatal():
 
 
 def test_branding_changes_apply_to_the_profile():
-    profile = with_settings(company_name="Acme Group", hr_email="people@acme.example", logo_initials="AG")
-    assert (profile.company_name, profile.hr_email, profile.logo_initials) == ("Acme Group", "people@acme.example", "AG")
+    profile = with_settings(company_name="Acme Group", contact_email="people@acme.example", logo_initials="AG")
+    assert (profile.company_name, profile.contact_email, profile.logo_initials) == ("Acme Group", "people@acme.example", "AG")
     assert profile.legal_name == "Acme Ltd"
     assert ACME.company_name == "Acme"  # the tenant file's profile is left alone
 
@@ -136,14 +136,14 @@ def test_tone_and_length_change_the_prompt():
 def test_an_organisation_can_word_its_own_refusals():
     assert fallback_answer(ACME) == ("I couldn't find this in the HR policies. "
                                      "Please contact the HR helpdesk at hr@acme.example.")
-    profile = with_settings(refusal_wording="Sorry, ask {company_name} HR at {hr_email}.")
+    profile = with_settings(refusal_wording="Sorry, ask {company_name} HR at {contact_email}.")
     assert fallback_answer(profile) == "Sorry, ask Acme HR at hr@acme.example."
     assert out_of_scope_answer(profile) == "Sorry, ask Acme HR at hr@acme.example."
     assert "only help with Acme HR questions" in out_of_scope_answer(ACME)
 
 
 def test_wording_placeholders_are_not_a_format_string():
-    profile = with_settings(refusal_wording="Ask HR {0} {__class__} {hr_email}")
+    profile = with_settings(refusal_wording="Ask HR {0} {__class__} {contact_email}")
     assert fallback_answer(profile) == "Ask HR {0} {__class__} hr@acme.example"
 
 

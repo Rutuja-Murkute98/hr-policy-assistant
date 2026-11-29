@@ -1,0 +1,19 @@
+# The IT Support domain pack. See docs/DECISIONS.md, D62.
+# Wording placeholders: {company_name}, {legal_name} and {contact_email}, from the organisation's profile.
+id = "it"
+name = "IT Support"
+description = "Answers staff questions from IT guides, and raises IT Service Desk tickets."
+documents = "documents"            # the sample documents, from this folder
+# No evaluation set yet: add evaluation = "evaluation.json" here once one is written and reviewed
+categories = ["access", "devices", "general", "network", "security", "software"]
+# Words, as regular expressions, that make a message likely to be about the person's own tickets or devices
+personal_words = ['my ticket', 'my laptop', 'my request', 'inc\d{3,}', 'req\d{3,}']
+
+[wording]
+fallback = "I couldn't find this in the IT guides. Please contact the IT Service Desk at {contact_email}."
+greeting = "Hello! I can answer questions about {company_name} IT services, such as VPN, passwords, laptops and software, and raise a ticket with the IT Service Desk. What do you need?"
+out_of_scope = "I can only help with {company_name} IT questions. For anything else, please contact the IT Service Desk at {contact_email}."
+needs_identity = "I need to know who you are to raise a ticket for you, and I couldn't tell from this request. Please contact the IT Service Desk at {contact_email}."
+clarify = "I can raise a ticket with the IT Service Desk for you. What's the problem, and how urgent is it?"
+unknown_tool = "I can't do that yet. Please contact the IT Service Desk."
+system_unavailable = "The IT Service Desk system isn't available right now. Please try again later."

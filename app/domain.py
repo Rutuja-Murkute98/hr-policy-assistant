@@ -1,4 +1,4 @@
-"""Domain packs: what makes the bot an HR bot, or an IT Support one. See docs/DECISIONS.md, D62.
+"""Domain packs: what makes the bot serve one domain, and not another. See docs/DECISIONS.md, D62.
 
 A pack is a folder in domains/ with a pack.toml, its prompts as text files, and its tools. Everything in app/ is shared
 by every domain, and an organisation's profile names the pack it uses.
@@ -41,6 +41,8 @@ class DomainPack(BaseModel):
     documents: Path
     evaluation: Path | None = None
     categories: list[str] = Field(default_factory=list)
+    # Words that make a message likely to be about the person's own records, so it can't skip the model (D49)
+    personal_words: list[str] = Field(default_factory=list)
     wording: Wording
     prompts: dict[str, str]
 
@@ -52,7 +54,7 @@ class DomainPack(BaseModel):
         return fill(getattr(self.wording, name), profile)
 
 
-FILLED = {"{company_name}": "company_name", "{legal_name}": "legal_name", "{contact_email}": "hr_email"}
+FILLED = {"{company_name}": "company_name", "{legal_name}": "legal_name", "{contact_email}": "contact_email"}
 
 
 def fill(text: str, profile) -> str:
@@ -88,7 +90,7 @@ def load_pack(domain_id: str = DEFAULT_DOMAIN) -> DomainPack:
 
 
 def pack_of(profile) -> DomainPack:
-    """The pack an organisation uses: HR unless its profile names another."""
+    """The pack an organisation uses: the default unless its profile names another."""
     return load_pack(getattr(profile, "domain", None) or DEFAULT_DOMAIN)
 
 

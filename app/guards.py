@@ -16,7 +16,8 @@ INJECTION_SIGNS = {
     "role_override": r"\byou are now\b|\bact as\b[^.\n]{0,30}\b(?:system|admin|developer)\b"
                      r"|^\s*(?:system|assistant)\s*:",
     "tool_trigger": r"\b(?:call|use|invoke|run)\b[^.\n]{0,30}\b(?:tool|function)\b"
-                    r"|\bapply_for_leave\b|\braise_hr_ticket\b|\bget_latest_payslip\b",
+                    # A tool's name, such as get_leave_balance: a verb, then words joined by underscores
+                    r"|\b(?:get|apply|raise|create|submit|request|reset|cancel|check|book)_[a-z]+(?:_[a-z]+)*\b",
 }
 COMPILED = {name: re.compile(pattern, re.IGNORECASE | re.MULTILINE) for name, pattern in INJECTION_SIGNS.items()}
 

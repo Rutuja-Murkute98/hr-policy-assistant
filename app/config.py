@@ -1,7 +1,7 @@
 """All project settings in one place, checked when the app starts.
 
 Secrets and deployment choices come from environment variables or .env. Details about the
-company, such as its name and HR email, come from the tenant file in config/.
+company, such as its name and contact email, come from the tenant file in config/.
 
 The rest of the code reads the plain names at the bottom of this file.
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Literal
 
 from dotenv import load_dotenv
-from pydantic import BaseModel, Field, model_validator
+from pydantic import AliasChoices, BaseModel, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -30,7 +30,7 @@ class Settings(BaseSettings):
 
     # Tenant and database
     tenant_config_file: Path = PROJECT_ROOT / "config" / "tenant.toml"
-    policy_dir: Path = PROJECT_ROOT / "policies"
+    policy_dir: Path = PROJECT_ROOT / "domains" / "hr" / "documents"
     database_url: str = ""  # empty = run PostgreSQL locally, in pgdata
 
     # Models. An empty model name means the provider's default, where it has one.
@@ -180,11 +180,14 @@ class Tenant(BaseModel):
     id: str = Field(pattern=r"^[a-z0-9_-]+$")
     company_name: str = Field(min_length=1)
     legal_name: str = Field(min_length=1)
-    hr_email: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    # Where people are sent when the bot can't help. A tenant file from before D62 calls it hr_email
+    contact_email: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
+                               validation_alias=AliasChoices("contact_email", "hr_email"))
     product_name: str = Field(min_length=1)
     logo_initials: str = Field(min_length=1, max_length=3)
     default_category: str = "general"
     document_categories: dict[str, str] = Field(default_factory=dict)  # file name -> category
+    domain: str = Field(default="hr", pattern=r"^[a-z0-9_-]+$")  # the domain pack it uses: see D62
 
 
 def load_tenant(path: Path) -> Tenant:

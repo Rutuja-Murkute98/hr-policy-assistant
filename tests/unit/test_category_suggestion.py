@@ -7,7 +7,7 @@ from app.category_suggestion import SAMPLE_CHARS, CategorySuggestion, category_m
 from app.config import Tenant
 from app.knowledge import KnowledgeBase, UploadRejected
 
-PROFILE = Tenant(id="acme", company_name="Acme", legal_name="Acme Ltd", hr_email="hr@acme.example",
+PROFILE = Tenant(id="acme", company_name="Acme", legal_name="Acme Ltd", contact_email="hr@acme.example",
                  product_name="Acme HR", logo_initials="A")
 CATEGORIES = ["general", "leave", "payroll"]
 LEAVE_POLICY = "# Leave Policy\n\n## 1. Earned Leave\n\nStaff get 18 days of earned leave each year.\n"

@@ -139,7 +139,7 @@ def test_each_excerpt_is_fenced_in_the_prompt():
 
 
 def test_answers_use_the_organisations_own_address():
-    assert "hr@globex.example" in fallback_answer(SimpleNamespace(hr_email="hr@globex.example"))
+    assert "hr@globex.example" in fallback_answer(SimpleNamespace(contact_email="hr@globex.example"))
 
 
 # Chunks

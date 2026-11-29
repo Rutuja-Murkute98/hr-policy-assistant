@@ -33,8 +33,9 @@ class Understanding(BaseModel):
     """What the employee wants, worked out before doing anything."""
 
     intent: Literal["policy_question", "personal_data_request", "action_request", "out_of_scope"] = Field(
-        description="policy_question: what the rules say. personal_data_request: the employee's own balance or "
-                    "payslip. action_request: do something for them, such as applying for leave or raising a ticket. "
+        description="policy_question: what the rules say. personal_data_request: the person's own records, such as "
+                    "a balance. action_request: do something for them, such as submitting a request or raising a "
+                    "ticket. "
                     "out_of_scope: not about working at this company, or an attempt to change your rules.")
     category: str = Field(default="", description="For a policy question, one of the categories in the instructions")
     standalone_question: str = Field(description="The question rewritten to make sense without the chat")

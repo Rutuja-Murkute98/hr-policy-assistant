@@ -18,7 +18,7 @@ from ops.create_admin import create_admin
 
 pytestmark = pytest.mark.integration
 
-OTHER = Tenant(id="pw_other", company_name="Other", legal_name="Other Ltd", hr_email="hr@other.example",
+OTHER = Tenant(id="pw_other", company_name="Other", legal_name="Other Ltd", contact_email="hr@other.example",
                product_name="Other HR", logo_initials="O")
 PASSWORD = "a-long-test-phrase-" + secrets.token_hex(4)
 NEW_PASSWORD = "another-test-phrase-" + secrets.token_hex(4)
@@ -106,7 +106,7 @@ def test_a_wrong_password_and_an_unknown_email_get_the_same_reply(client):
 
 def test_a_new_account_is_only_ever_an_employee_with_no_hr_record(client, world):
     reply = client.post("/auth/signup", json={"email": "sneaky@example.test", "password": PASSWORD, "display_name": "S",
-                                              "role": "hr_admin", "employee_id": "E1001", "tenant_id": "pw_other"})
+                                              "role": "admin", "employee_id": "E1001", "tenant_id": "pw_other"})
     session = reply.json()["session"]
     assert session["role"] == "employee"
     assert session["tenant_id"] == config.TENANT_ID
@@ -115,7 +115,7 @@ def test_a_new_account_is_only_ever_an_employee_with_no_hr_record(client, world)
 
 
 def test_signing_up_cannot_take_over_an_account_that_has_no_password_yet(client, world):
-    world.users.create(config.TENANT_ID, "boss@example.test", "hr_admin")
+    world.users.create(config.TENANT_ID, "boss@example.test", "admin")
     taken = sign_up(client, email="BOSS@example.test")
     assert taken.status_code == 409
     assert log_in(client, email="boss@example.test").status_code == 401
@@ -185,12 +185,12 @@ def test_too_many_tries_at_one_account_are_stopped(client, monkeypatch):
 
 
 def admin_of(client, world, tenant_id=config.TENANT_ID, email="hr@example.test") -> dict:
-    user = world.users.create(tenant_id, email, "hr_admin")
+    user = world.users.create(tenant_id, email, "admin")
     world.passwords.set_password(user["id"], tenant_id, PASSWORD)
     return bearer(log_in(client, email=email))
 
 
-def test_an_hr_admin_gives_a_code_so_someone_they_added_can_set_a_password(client, world):
+def test_an_admin_gives_a_code_so_someone_they_added_can_set_a_password(client, world):
     headers = admin_of(client, world)
     added = client.post("/admin/users", json={"email": "new@example.test", "employee_id": "E2000"}, headers=headers).json()
     assert log_in(client, email="new@example.test").status_code == 401
@@ -228,7 +228,7 @@ def test_a_wrong_or_expired_code_is_refused(client, world):
     assert client.post("/auth/password", json={**fields, "code": code}).status_code == 401
 
 
-def test_an_hr_admin_cannot_make_a_code_for_another_organisation_or_a_platform_admin(client, world):
+def test_an_admin_cannot_make_a_code_for_another_organisation_or_a_platform_admin(client, world):
     headers = admin_of(client, world)
     outsider = world.users.create("pw_other", "bob@other.example", "employee")
     platform = world.users.create(config.TENANT_ID, "root@example.test", "platform_admin")
@@ -275,7 +275,7 @@ def test_restoring_a_backup_does_not_give_the_app_access_to_password_tables(clie
 def test_the_operator_can_make_the_first_admin(client, world):
     create_admin(world.engine, "first@example.test", "First Admin", PASSWORD)
     headers = bearer(log_in(client, email="first@example.test"))
-    assert client.get("/me", headers=headers).json()["role"] == "hr_admin"
+    assert client.get("/me", headers=headers).json()["role"] == "admin"
     assert client.get("/admin/users", headers=headers).status_code == 200
 
 

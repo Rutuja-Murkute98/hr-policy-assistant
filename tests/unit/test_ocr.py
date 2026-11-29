@@ -172,5 +172,5 @@ def test_real_tesseract_reads_a_scanned_policy():
     lines = worker.read_pages(scan, [0])["0"]
     blocks, body = with_ocr([], 0.0, {0: lines})
     markdown, headed = pdf_markdown(blocks, body)
-    assert headed and "Eligibility" in markdown
+    assert headed and "Eligibility" in markdown, f"Tesseract read these lines: {lines}"
     assert "work from home" in markdown.lower() and "probation" in markdown.lower()

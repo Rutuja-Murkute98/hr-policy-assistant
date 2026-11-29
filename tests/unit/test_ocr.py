@@ -65,6 +65,22 @@ def test_scanned_lines_find_headings_by_their_size():
     assert "## Staff" not in markdown
 
 
+def test_a_short_heading_near_the_body_size_does_not_hide_the_other_headings():
+    # What Tesseract 5 measured on CI: "2. Probation" has no tall or hanging letters, so it reads nearly as small as
+    # the body, and shares its size band
+    found = {0: [{"text": "Work From Home Policy", "top": 38.9, "bottom": 55.9, "size": 13.4},
+                 {"text": "1. Eligibility", "top": 71.8, "bottom": 85.0, "size": 11.6},
+                 {"text": "Confirmed employees can work from home for up to two days each week with their manager's "
+                          "approval.", "top": 93.1, "bottom": 102.7, "size": 9.4},
+                 {"text": "2. Probation", "top": 120.0, "bottom": 130.3, "size": 10.2},
+                 {"text": "Employees on probation are not eligible for regular work from home arrangements.",
+                  "top": 141.6, "bottom": 151.0, "size": 9.4}]}
+    blocks, body = with_ocr([], 0.0, found)
+    markdown, headed = pdf_markdown(blocks, body)
+    assert body == 9.4
+    assert headed and "# Work From Home Policy" in markdown and "## 1. Eligibility" in markdown
+
+
 @pytest.fixture
 def ocr_on(monkeypatch):
     monkeypatch.setattr(config, "OCR_URL", "http://ocr.test")

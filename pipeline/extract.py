@@ -219,7 +219,10 @@ def with_ocr(blocks: list[tuple], body: float, found: dict[int, list[dict]]) -> 
     characters: Counter = Counter()
     for _, line in lines:
         characters[bands[float(line["size"])]] += len(line["text"])
-    ocr_body = characters.most_common(1)[0][0]
+    body_band = characters.most_common(1)[0][0]
+    # The typical size within that band, not its largest: a short heading can fall in the same band and raise it
+    ocr_body = statistics.median_low(float(line["size"]) for _, line in lines
+                                     if bands[float(line["size"])] == body_band for _ in line["text"])
     scale = body / ocr_body if body and ocr_body else 1.0
     added = [(page, float(line["top"]), "line", line["text"].strip(), round(bands[float(line["size"])] * scale, 1),
               False, float(line["bottom"])) for page, line in lines]

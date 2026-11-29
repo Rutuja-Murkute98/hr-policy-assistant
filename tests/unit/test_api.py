@@ -4,11 +4,12 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from app import config, main, security
+from app import config, main
 from app.agent.tools import ActionNotFound, ActionNotPending
+from app.auth import security
+from app.chat.memory import ConversationNotFound
+from app.chat.workflow import WorkflowAnswer
 from app.main import app
-from app.memory import ConversationNotFound
-from app.workflow import WorkflowAnswer
 
 KEY = {"X-API-Key": "test-key"}
 SOURCES = [{"ref": 1, "policy": "Leave Policy", "section": "4.1", "file": "Leave_Policy.md", "chunk_id": "Leave_Policy > 4.1 > 0"}]

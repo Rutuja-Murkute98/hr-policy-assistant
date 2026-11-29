@@ -18,15 +18,15 @@ from langchain_core.documents import Document
 from sqlalchemy import Engine, text
 
 from app import config
-from app.audience import Audience, AudienceStore
-from app.category_suggestion import suggest_category
 from app.config import Tenant
-from app.domain import pack_of
-from app.guards import find_injection_signs, strip_invisible
-from app.org_settings import categories_of
-from app.pii import mask
+from app.documents.audience import Audience, AudienceStore
+from app.documents.category_suggestion import suggest_category
+from app.organisation.domain import pack_of
+from app.organisation.org_settings import categories_of
+from app.organisation.tenancy import TenantEngine, tenant_scoped
 from app.rag.retrieval import body_of
-from app.tenancy import TenantEngine, tenant_scoped
+from app.safety.guards import find_injection_signs, strip_invisible
+from app.safety.pii import mask
 from pipeline.chunk_documents import chunk_text, review_date_of
 from pipeline.embed_and_store import SyncPlan, content_hash, plan_sync, run_sync
 from pipeline.extract import extract_document, page_images

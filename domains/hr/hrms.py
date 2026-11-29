@@ -10,8 +10,8 @@ from sqlalchemy import Engine, text
 
 from app import config
 from app.agent.tools import ToolRejected, ToolUnavailable
-from app.persona import Persona
-from app.tenancy import TenantEngine, tenant_scoped
+from app.chat.persona import Persona
+from app.organisation.tenancy import TenantEngine, tenant_scoped
 
 DEFAULT_DATA_FILE = Path(__file__).parent / "mock_hrms.json"
 LEAVE_TYPES = ("earned", "sick", "casual")

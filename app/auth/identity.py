@@ -19,11 +19,11 @@ from sqlalchemy import Engine, text
 
 from app import config
 from app.config import Tenant
-from app.pii import mask, mask_value
-from app.tenancy import TenantEngine, check_tenant_id
+from app.organisation.tenancy import TenantEngine, check_tenant_id
+from app.safety.pii import mask, mask_value
 
 if TYPE_CHECKING:
-    from app.passwords import PasswordAccounts
+    from app.auth.passwords import PasswordAccounts
 
 logger = logging.getLogger("hr_helpdesk")
 
@@ -394,7 +394,7 @@ def create_identity(engine: Engine) -> Identity:
     if config.AUTH_MODE == "oidc":
         identity.verifier = TokenVerifier(config.OIDC_ISSUER, config.OIDC_CLIENT_ID, users)
     elif config.AUTH_MODE == "password":
-        from app.passwords import PasswordAccounts as Accounts  # it builds on this module
+        from app.auth.passwords import PasswordAccounts as Accounts  # it builds on this module
 
         identity.passwords = identity.verifier = Accounts(engine, users)
     return identity

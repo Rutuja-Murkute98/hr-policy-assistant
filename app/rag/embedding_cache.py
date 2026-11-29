@@ -12,7 +12,7 @@ import re
 
 from sqlalchemy import text
 
-from app.tenancy import TenantEngine, tenant_scoped
+from app.organisation.tenancy import TenantEngine, tenant_scoped
 
 logger = logging.getLogger("hr_helpdesk")
 LOOKUP = text("SELECT embedding FROM question_embeddings "

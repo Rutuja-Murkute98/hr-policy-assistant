@@ -15,21 +15,21 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from app import config
-from app.accounts import admin_router as accounts_admin_router
-from app.accounts import platform_router
-from app.accounts import router as accounts_router
-from app.admin import router as admin_router
 from app.agent.tools import ActionNotFound, ActionNotPending
-from app.identity import Principal, create_identity
-from app.knowledge import NotFound
-from app.memory import ConversationNotFound
-from app.observability import new_request_id, request_id_var, setup_logging
-from app.persona import Persona
+from app.api.accounts import admin_router as accounts_admin_router
+from app.api.accounts import platform_router
+from app.api.accounts import router as accounts_router
+from app.api.admin import router as admin_router
+from app.auth.identity import Principal, create_identity
+from app.auth.security import audit, current_principal, get_rate_store, rate_limit, required_user, service_for
+from app.chat.memory import ConversationNotFound
+from app.chat.persona import Persona
+from app.chat.workflow import create_registry
+from app.documents.knowledge import NotFound
+from app.documents.source_scheduler import SourceScheduler
+from app.monitoring.observability import new_request_id, request_id_var, setup_logging
 from app.rag.retrieval import SearchFilters
 from app.rag.store import count_chunks, run_migrations
-from app.security import audit, current_principal, get_rate_store, rate_limit, required_user, service_for
-from app.source_scheduler import SourceScheduler
-from app.workflow import create_registry
 
 setup_logging()
 logger = logging.getLogger("hr_helpdesk")

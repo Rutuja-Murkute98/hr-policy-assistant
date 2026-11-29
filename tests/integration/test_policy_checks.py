@@ -7,8 +7,8 @@ from types import SimpleNamespace
 import pytest
 
 from app import config
-from app.audience import DocumentTags
-from app.policy_checks import ChangeSummary, PairVerdict, PairVerdicts
+from app.documents.audience import DocumentTags
+from app.documents.policy_checks import ChangeSummary, PairVerdict, PairVerdicts
 from tests.integration import test_tenant_isolation as isolation
 from tests.integration.test_tenant_isolation import alice, gina, harriet
 

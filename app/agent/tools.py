@@ -16,8 +16,8 @@ from pydantic import BaseModel, ValidationError
 from sqlalchemy import Engine, text
 
 from app import config
-from app.pii import mask_value
-from app.tenancy import TenantEngine, tenant_scoped
+from app.organisation.tenancy import TenantEngine, tenant_scoped
+from app.safety.pii import mask_value
 
 
 @dataclass

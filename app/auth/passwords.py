@@ -17,7 +17,7 @@ from argon2.exceptions import InvalidHashError, VerificationError
 from sqlalchemy import Engine, exc, text
 
 from app import config
-from app.identity import IdentityError, Principal, Users, hash_key
+from app.auth.identity import IdentityError, Principal, Users, hash_key
 
 TOKEN_PREFIX = "hrs_"
 MAX_PASSWORD_CHARS = 128  # a very long password would only make hashing slow

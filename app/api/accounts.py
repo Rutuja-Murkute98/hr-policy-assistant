@@ -9,12 +9,12 @@ from fastapi import APIRouter, Depends, File, Header, HTTPException, Query, Requ
 from pydantic import BaseModel, Field, SecretStr
 
 from app import config
+from app.auth.identity import MAX_PHOTO_BYTES, Identity, IdentityError, Principal, Profiles, photo_type
+from app.auth.passwords import MAX_PASSWORD_CHARS, AccountProblem, PasswordAccounts, SignedIn
+from app.auth.security import admin_principal, audit, current_principal, platform_principal, rate_limit, service_for
 from app.config import Tenant
-from app.domain import available_domains
-from app.identity import MAX_PHOTO_BYTES, Identity, IdentityError, Principal, Profiles, photo_type
-from app.org_settings import public_profile
-from app.passwords import MAX_PASSWORD_CHARS, AccountProblem, PasswordAccounts, SignedIn
-from app.security import admin_principal, audit, current_principal, platform_principal, rate_limit, service_for
+from app.organisation.domain import available_domains
+from app.organisation.org_settings import public_profile
 
 EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 router = APIRouter()

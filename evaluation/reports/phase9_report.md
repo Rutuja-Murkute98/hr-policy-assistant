@@ -161,7 +161,7 @@ hide what the model does now. Judged by `gemini-3.1-flash-lite`.
 By mistake, the last 39 questions were answered twice in parallel. A run stopped to change the API key kept going in the
 background, and the restarted run answered the same questions at the same time. Each run kept its own answers and saved all
 of them together, so each run's results are complete. Both shared the first 161 answers. The recorded run is the one that
-finished last. The other is kept as `answers_phase9_part2_parallel.json`, and shows how much the same questions vary.
+finished last. The other is kept as `history/answers_phase9_part2_parallel.json`, and shows how much the same questions vary.
 
 | Check | Phase 9 run | Part 2, recorded | Part 2, parallel |
 |---|---:|---:|---:|

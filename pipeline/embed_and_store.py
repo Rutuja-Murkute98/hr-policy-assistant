@@ -130,7 +130,7 @@ def sources_without_a_file(stored: dict[str, Document], chunks: list[Document]) 
 def main() -> None:
     from app import config
     from app.db import get_engine
-    from app.knowledge import KnowledgeBase
+    from app.documents.knowledge import KnowledgeBase
     from app.rag.store import PolicyIndex, clear_tenant_chunks, get_store, run_migrations
     from pipeline.chunk_documents import POLICY_DIR, chunk_text
 

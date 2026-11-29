@@ -9,15 +9,16 @@ from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from sqlalchemy import text
 
-from app import config, security
+from app import config
+from app.auth import security
+from app.chat.workflow import ChatWorkflow, create_checkpointer
 from app.db import get_engine
 from app.main import app
-from app.metrics import AnswerMetrics, MetricsStore
+from app.monitoring.metrics import AnswerMetrics, MetricsStore
+from app.organisation.tenancy import TenantEngine
 from app.rag.prompt import StructuredAnswer
 from app.rag.service import RagService
 from app.rag.store import PolicyIndex, get_store, run_migrations
-from app.tenancy import TenantEngine
-from app.workflow import ChatWorkflow, create_checkpointer
 from ops.backup import BackupError, create_backup, find_tool, restore_backup, table_counts
 from pipeline.chunk_documents import chunk_text
 from pipeline.embed_and_store import DocumentChange, apply_documents, plan_documents
@@ -188,7 +189,7 @@ def test_the_app_cannot_change_recorded_metrics(shared):
 
 
 def test_old_metrics_are_removed(shared):
-    from app.identity import AuditLog
+    from app.auth.identity import AuditLog
 
     with shared.engine.begin() as connection:
         connection.execute(text("INSERT INTO answer_metrics (tenant_id, kind, total_ms, created_at) "

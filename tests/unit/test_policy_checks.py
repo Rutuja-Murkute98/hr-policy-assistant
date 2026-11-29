@@ -1,7 +1,7 @@
 """Finding clashes between sentences, and describing what changed between versions. No model or database is used."""
 from langchain_core.documents import Document
 
-from app.policy_checks import alike, change_messages, figure_sentences, pair_messages, stem
+from app.documents.policy_checks import alike, change_messages, figure_sentences, pair_messages, stem
 from pipeline.chunk_documents import review_date_of
 
 

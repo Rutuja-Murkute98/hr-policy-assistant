@@ -10,7 +10,7 @@ from fastapi import Depends, Header, HTTPException, Request
 from sqlalchemy import Engine, text
 
 from app import config
-from app.identity import KEY_PREFIX, IdentityError, OrganisationUnavailable, Principal, hash_key
+from app.auth.identity import KEY_PREFIX, IdentityError, OrganisationUnavailable, Principal, hash_key
 
 logger = logging.getLogger("hr_helpdesk")
 

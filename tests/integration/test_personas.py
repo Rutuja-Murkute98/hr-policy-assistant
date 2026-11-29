@@ -7,8 +7,8 @@ import pytest
 from sqlalchemy import text
 
 from app import config
-from app.audience import Audience, AudienceStore
-from app.persona import Persona
+from app.chat.persona import Persona
+from app.documents.audience import Audience, AudienceStore
 from app.rag.prompt import StructuredAnswer
 from domains.hr.hrms import MockHRMS
 from pipeline.chunk_documents import chunk_text

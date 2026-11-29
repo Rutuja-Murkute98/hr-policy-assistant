@@ -15,21 +15,22 @@ from fastapi.testclient import TestClient
 from langchain_core.documents import Document
 from sqlalchemy import exc, text
 
-from app import config, security
+from app import config
 from app.agent.tools import ActionNotFound
+from app.auth import security
+from app.auth.identity import ApiKeys, AuditLog, Identity, Organisations, TokenVerifier, Users
+from app.auth.security import PostgresRateStore
+from app.chat.memory import ConversationNotFound
+from app.chat.workflow import ChatWorkflow, TenantSaver, WorkflowRegistry, create_checkpointer
 from app.config import Tenant
 from app.db import get_engine
-from app.identity import ApiKeys, AuditLog, Identity, Organisations, TokenVerifier, Users
-from app.knowledge import KnowledgeBase
+from app.documents.knowledge import KnowledgeBase
 from app.main import app
-from app.memory import ConversationNotFound
+from app.organisation.tenancy import TenantEngine, tenant_scoped
 from app.rag.prompt import StructuredAnswer
 from app.rag.retrieval import SearchFilters
 from app.rag.service import RagService
 from app.rag.store import PolicyIndex, get_store, run_migrations
-from app.security import PostgresRateStore
-from app.tenancy import TenantEngine, tenant_scoped
-from app.workflow import ChatWorkflow, TenantSaver, WorkflowRegistry, create_checkpointer
 from domains.hr.hrms import DEFAULT_DATA_FILE, MockHRMS
 from pipeline.chunk_documents import chunk_text
 from pipeline.embed_and_store import DocumentChange, apply_documents, plan_documents

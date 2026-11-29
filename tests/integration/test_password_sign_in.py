@@ -6,14 +6,15 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import exc, text
 
-from app import config, security
+from app import config
+from app.auth import security
+from app.auth.identity import ApiKeys, AuditLog, Identity, Organisations, Profiles, Users
+from app.auth.passwords import PasswordAccounts
 from app.config import Tenant
 from app.db import get_engine
-from app.identity import ApiKeys, AuditLog, Identity, Organisations, Profiles, Users
 from app.main import app
-from app.passwords import PasswordAccounts
+from app.organisation.tenancy import APP_ROLE, TenantEngine, grant_app_role
 from app.rag.store import run_migrations
-from app.tenancy import APP_ROLE, TenantEngine, grant_app_role
 from ops.create_admin import create_admin
 
 pytestmark = pytest.mark.integration

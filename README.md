@@ -311,16 +311,18 @@ Add these to `.env` to change how it works. `.env.example` lists them all.
 ```text
 hr-policy-assistant/
 ├── app/                       # The API: shared by every domain
-│   ├── main.py                # /ask, /ask/stream, /health and chats
-│   ├── admin.py               # Admin routes: documents, jobs and reports
-│   ├── accounts.py            # Sign-in, people, API keys, audit and organisations
-│   ├── workflow.py            # Runs the graph, and saves chats and approvals
-│   ├── domain.py              # Loads domain packs
-│   ├── config.py              # Settings, checked at startup
-│   ├── agent/                 # LangGraph graph and tool handling
+│   ├── main.py                # The app, /ask, /ask/stream, /health and chats
+│   ├── config.py, db.py       # Settings checked at startup, and the database connection
+│   ├── api/                   # Admin, sign-in, people, API keys and platform routes
+│   ├── auth/                  # Identities, passwords, sign-in rules and rate limits
+│   ├── chat/                  # Workflow runs, stored conversations and the asker's details
+│   ├── agent/                 # LangGraph graph, prompts and tool handling
 │   ├── rag/                   # Search, reranking, prompts, caches, models and answers
+│   ├── documents/             # Uploads, versions, sources, policy checks and re-indexing
 │   ├── connectors/            # Document sources: folder, Google Drive, SharePoint
-│   └── ...                    # Identity, security, memory, knowledge, PII, metrics and more
+│   ├── organisation/          # Domain packs, per-organisation settings and Row-Level Security
+│   ├── safety/                # Personal data masking and prompt injection defences
+│   └── monitoring/            # Logs, usage counting and metrics
 ├── domains/                   # Domain packs: wording, prompts, tools and sample documents
 │   ├── hr/                    # 33 HR policies, and the mock HR system
 │   └── it/                    # IT Support guides, and Service Desk tickets

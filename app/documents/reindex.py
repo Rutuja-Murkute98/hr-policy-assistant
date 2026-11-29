@@ -14,8 +14,8 @@ from langchain_core.documents import Document
 from sqlalchemy import Engine, text
 
 from app import config
+from app.organisation.tenancy import TenantEngine, tenant_scoped
 from app.rag.store import PolicyIndex
-from app.tenancy import TenantEngine, tenant_scoped
 
 logger = logging.getLogger("hr_helpdesk")
 

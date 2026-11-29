@@ -12,15 +12,22 @@ from fastapi import APIRouter, BackgroundTasks, Body, Depends, File, Form, HTTPE
 from pydantic import BaseModel, Field, ValidationError
 
 from app import config
-from app.audience import Audience
+from app.auth.identity import Principal
+from app.auth.security import admin_principal, audit, service_for
 from app.connectors.base import ConnectorError
-from app.identity import Principal
-from app.knowledge import DuplicateDocument, JobConflict, KnowledgeBase, NotFound, UploadDetails, UploadRejected
-from app.org_settings import SettingsError, effective_settings
-from app.policy_checks import PolicyChecks, after_indexing
-from app.reindex import latest_run
-from app.security import admin_principal, audit, service_for
-from app.sources import NewSource, SourceChange, SourceStore, available_kinds, sync_source
+from app.documents.audience import Audience
+from app.documents.knowledge import (
+    DuplicateDocument,
+    JobConflict,
+    KnowledgeBase,
+    NotFound,
+    UploadDetails,
+    UploadRejected,
+)
+from app.documents.policy_checks import PolicyChecks, after_indexing
+from app.documents.reindex import latest_run
+from app.documents.sources import NewSource, SourceChange, SourceStore, available_kinds, sync_source
+from app.organisation.org_settings import SettingsError, effective_settings
 from pipeline.extract import ExtractionError
 
 logger = logging.getLogger("hr_helpdesk")

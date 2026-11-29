@@ -3,9 +3,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.category_suggestion import SAMPLE_CHARS, CategorySuggestion, category_messages, suggest_category
 from app.config import Tenant
-from app.knowledge import KnowledgeBase, UploadRejected
+from app.documents.category_suggestion import SAMPLE_CHARS, CategorySuggestion, category_messages, suggest_category
+from app.documents.knowledge import KnowledgeBase, UploadRejected
 
 PROFILE = Tenant(id="acme", company_name="Acme", legal_name="Acme Ltd", contact_email="hr@acme.example",
                  product_name="Acme HR", logo_initials="A")

@@ -19,9 +19,9 @@ from langchain_postgres import PGVector
 from sqlalchemy import text
 
 from app import config
+from app.organisation.tenancy import check_tenant_id, enter_tenant, secure_library_tables
 from app.rag.providers import get_embeddings
 from app.rag.retrieval import Candidate, SearchFilters, evidence_scores
-from app.tenancy import check_tenant_id, enter_tenant, secure_library_tables
 
 CHUNK_JOIN = (
     "FROM langchain_pg_embedding e JOIN langchain_pg_collection c ON e.collection_id = c.uuid "
@@ -180,8 +180,8 @@ def clear_tenant_chunks(collection_name: str, tenant_id: str, database_uri: str 
 def count_chunks(collection_name: str = config.COLLECTION_NAME, database_uri: str | None = None) -> int:
     """Count stored chunks. Makes no API calls, so /health can use it freely.
 
-    While a new embedding model is applied, the chunks are still in the old model's collection (app/reindex.py), so
-    those count too: searches use them until the switch.
+    While a new embedding model is applied, the chunks are still in the old model's collection
+    (app/documents/reindex.py), so those count too: searches use them until the switch.
     """
     with psycopg.connect(database_uri or get_database_uri()) as conn:
         row = conn.execute(
@@ -226,7 +226,7 @@ class PolicyIndex:
     def __init__(self, store: PGVector, tenant_id: str = config.TENANT_ID, model: tuple[str, str] | None = None):
         """model is the (provider, model) that made this collection's vectors, if it isn't the deployment's own.
 
-        That's only while a new embedding model is being applied: see app/reindex.py.
+        That's only while a new embedding model is being applied: see app/documents/reindex.py.
         """
         self.store = store
         self.tenant_id = check_tenant_id(tenant_id)

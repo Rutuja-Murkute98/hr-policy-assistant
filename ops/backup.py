@@ -22,8 +22,8 @@ import psycopg
 from sqlalchemy import create_engine, text
 
 from app import config
+from app.organisation.tenancy import grant_app_role, verify_tenant_policies
 from app.rag.store import get_database_uri, sqlalchemy_url
-from app.tenancy import grant_app_role, verify_tenant_policies
 
 HARMLESS_RESTORE_ERROR = "unrecognized configuration parameter"
 

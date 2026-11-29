@@ -17,7 +17,7 @@ import re
 
 from sqlalchemy import text
 
-from app.tenancy import TenantEngine, tenant_scoped
+from app.organisation.tenancy import TenantEngine, tenant_scoped
 
 logger = logging.getLogger("hr_helpdesk")
 DOCUMENTS_HASH = ("SELECT md5(coalesce(string_agg(source_file || ':' || content_hash || ':' || updated_at::text, ','"

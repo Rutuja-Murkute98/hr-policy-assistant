@@ -9,9 +9,9 @@ embedding is made, and it uses about one answer call per 15 pairs of sections, p
 import json
 from typing import Any
 
-from app.policy_checks import PolicyChecks
+from app.chat.workflow import create_workflow
+from app.documents.policy_checks import PolicyChecks
 from app.rag.store import run_migrations
-from app.workflow import create_workflow
 from evaluation.run_eval import REPORTS, save_json
 
 PAUSE_SECONDS = 5  # the free tier allows 15 calls a minute

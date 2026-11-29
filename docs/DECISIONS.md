@@ -811,3 +811,16 @@ new evaluation run. A prompt read from a file is one step further from the code 
 - **Choice:** CI checks the committed metrics against limits, and also checks a fingerprint of the retrieval code and golden set, so a change without a fresh report fails.
 - **Reason:** deterministic and free, and it still catches a change that wasn't re-measured.
 - **Trade-off:** it trusts the committed report, so it proves a measurement was recorded, not that CI repeated it.
+
+## D63. app/ is grouped into subpackages by what each part does
+
+**Context:** `app/` had about 30 modules in one folder, so it was hard to see which belonged together.
+
+**Decision:** `main.py`, `config.py` and `db.py` stay at the top. The rest are in `api/`, `auth/`, `chat/`,
+`documents/`, `monitoring/`, `organisation/` and `safety/`, beside `agent/`, `rag/` and `connectors/`. Module names
+didn't change. Entries above this one, and earlier reports, name the old paths.
+
+**Why:** a new reader can find a part by its folder, and the entry point, `app.main:app`, is unchanged, so nothing
+about running or deploying differs.
+
+**Trade-off:** every import changed once, and a branch made before this needs its imports updated.

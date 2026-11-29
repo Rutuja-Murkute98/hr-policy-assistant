@@ -31,7 +31,7 @@ from sqlalchemy import text
 
 from app import config
 from app.db import get_engine
-from app.policy_checks import SENTENCE
+from app.documents.policy_checks import SENTENCE
 from app.rag.providers import get_chat_model
 from app.rag.retrieval import Candidate, SearchFilters, body_of, keep_usable, select_chunks
 from app.rag.store import PolicyIndex, get_database_uri, get_store, run_migrations

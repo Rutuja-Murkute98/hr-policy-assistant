@@ -158,7 +158,7 @@ refuses anyway:** each transaction runs as a role that Row-Level Security applie
 sees only its own tenant's rows, or none if no tenant is set.
 
 A few lookups have to cross tenants, so they run as the owner: finding a login's account, finding an API key's
-organisation, writing audit entries, and counting rate limits. They're all in `app/identity.py` and `app/security.py`.
+organisation, writing audit entries, and counting rate limits. They're all in `app/auth/identity.py` and `app/auth/security.py`.
 
 The self-service step that can use tools never sees retrieved text, and the answer step has no tools. So the worst a
 poisoned policy can do is produce a wrong answer, with a citation pointing at the poisoned text.

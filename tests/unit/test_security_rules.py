@@ -9,12 +9,12 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from langchain_core.documents import Document
 
 from app import config
+from app.auth.identity import IdentityError, TokenVerifier
+from app.auth.security import MemoryRateStore, RedisRateStore
 from app.config import Settings
-from app.guards import fence_excerpt, find_injection_signs, strip_invisible
-from app.identity import IdentityError, TokenVerifier
-from app.pii import MaskingFilter, install_log_masking, mask, mask_value
 from app.rag.prompt import build_messages, fallback_answer
-from app.security import MemoryRateStore, RedisRateStore
+from app.safety.guards import fence_excerpt, find_injection_signs, strip_invisible
+from app.safety.pii import MaskingFilter, install_log_masking, mask, mask_value
 from pipeline.chunk_documents import chunk_text
 
 ISSUER = "https://sign-in.example"

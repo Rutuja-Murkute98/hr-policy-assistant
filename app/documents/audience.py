@@ -16,10 +16,10 @@ from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Engine, text
 
-from app.domain import DomainPack, load_pack
-from app.guards import fence_excerpt
-from app.persona import PLACE_CHARS, PLACE_PATTERN, EmploymentType, Persona
-from app.tenancy import TenantEngine, tenant_scoped
+from app.chat.persona import PLACE_CHARS, PLACE_PATTERN, EmploymentType, Persona
+from app.organisation.domain import DomainPack, load_pack
+from app.organisation.tenancy import TenantEngine, tenant_scoped
+from app.safety.guards import fence_excerpt
 
 logger = logging.getLogger("hr_helpdesk")
 

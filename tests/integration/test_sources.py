@@ -9,8 +9,8 @@ import pytest
 
 from app import config
 from app.connectors.base import ConnectorError, SourceFile
-from app.source_scheduler import SourceScheduler
-from app.sources import SourceStore, sync_source
+from app.documents.source_scheduler import SourceScheduler
+from app.documents.sources import SourceStore, sync_source
 from tests.integration import test_tenant_isolation as isolation
 from tests.integration.test_tenant_isolation import alice, gina, harriet, owner_rows
 

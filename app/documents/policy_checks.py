@@ -15,9 +15,9 @@ from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
-from app.domain import DomainPack, load_pack, pack_of
-from app.guards import fence_excerpt
-from app.knowledge import KnowledgeBase, NotFound
+from app.documents.knowledge import KnowledgeBase, NotFound
+from app.organisation.domain import DomainPack, load_pack, pack_of
+from app.safety.guards import fence_excerpt
 from pipeline.chunk_documents import split_into_sections
 
 logger = logging.getLogger("hr_helpdesk")

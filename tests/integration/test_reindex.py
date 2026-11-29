@@ -8,15 +8,15 @@ from types import SimpleNamespace
 import pytest
 from sqlalchemy import text
 
-from app import reindex
+from app.auth.identity import Organisations
+from app.chat.workflow import WorkflowRegistry, create_checkpointer
 from app.config import Tenant
 from app.db import get_engine
-from app.identity import Organisations
-from app.knowledge import KnowledgeBase
+from app.documents import reindex
+from app.documents.knowledge import KnowledgeBase
+from app.documents.reindex import Reindex, find_old_index, latest_run
+from app.organisation.tenancy import TenantEngine
 from app.rag.store import DocumentRecord, PolicyIndex, count_chunks, get_store, run_migrations
-from app.reindex import Reindex, find_old_index, latest_run
-from app.tenancy import TenantEngine
-from app.workflow import WorkflowRegistry, create_checkpointer
 from pipeline.chunk_documents import chunk_text
 from tests.integration.conftest import WordEmbeddings
 from tests.integration.test_workflow import ScriptedLLM

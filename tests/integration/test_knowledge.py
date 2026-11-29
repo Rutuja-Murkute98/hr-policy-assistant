@@ -8,10 +8,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 from app import config
+from app.chat.memory import ConversationStore
 from app.db import get_engine
-from app.knowledge import KnowledgeBase, UploadDetails, UploadRejected
+from app.documents.knowledge import KnowledgeBase, UploadDetails, UploadRejected
 from app.main import app
-from app.memory import ConversationStore
 from app.rag.prompt import build_messages
 from app.rag.retrieval import SearchFilters
 from app.rag.store import EmbeddingModelMismatch, PolicyIndex, get_store, run_migrations

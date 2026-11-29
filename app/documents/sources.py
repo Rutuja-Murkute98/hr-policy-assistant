@@ -20,9 +20,16 @@ from app.connectors.base import Connector, ConnectorError, changes, policy_name
 from app.connectors.folder import FolderConnector, organisation_folder
 from app.connectors.google_drive import GoogleDriveConnector
 from app.connectors.sharepoint import SharePointConnector
-from app.knowledge import DuplicateDocument, JobConflict, KnowledgeBase, NotFound, UploadDetails, UploadRejected
-from app.policy_checks import after_indexing
-from app.tenancy import TenantEngine, tenant_scoped
+from app.documents.knowledge import (
+    DuplicateDocument,
+    JobConflict,
+    KnowledgeBase,
+    NotFound,
+    UploadDetails,
+    UploadRejected,
+)
+from app.documents.policy_checks import after_indexing
+from app.organisation.tenancy import TenantEngine, tenant_scoped
 from pipeline.extract import ExtractionError
 
 logger = logging.getLogger("hr_helpdesk")

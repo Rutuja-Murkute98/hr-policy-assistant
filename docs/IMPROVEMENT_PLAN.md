@@ -206,7 +206,7 @@ sets grown to 200 and 100, and drafted questions. The review itself waits for th
 - [ ] When a policy is uploaded, generate draft test questions for its new sections, to be reviewed.
 - [ ] Report coverage with `pytest-cov` and fail CI below the current level.
 
-**Files:** `evaluation/`, `ui/pages/admin.py`, `app/admin.py`, `.github/workflows/`,
+**Files:** `evaluation/`, `ui/pages/admin.py`, `app/api/admin.py`, `.github/workflows/`,
 `requirements-dev.txt`.
 
 **New technology:** `pytest-cov`; possibly RAGAS (decision first); a scheduled workflow.
@@ -262,8 +262,8 @@ but correct refusals fell from 0.975 to 0.900. See [the Phase 9 report](../evalu
       worker.
 - [ ] Tune `LLM_MAX_TOKENS` and the prompt length, and record the effect on answer quality.
 
-**Files:** `app/workflow.py`, `app/agent/graph.py`, `app/rag/service.py`, `app/rag/store.py`,
-`app/config.py`, `app/main.py`, a new migration for the caches, `app/metrics.py`.
+**Files:** `app/chat/workflow.py`, `app/agent/graph.py`, `app/rag/service.py`, `app/rag/store.py`,
+`app/config.py`, `app/main.py`, a new migration for the caches, `app/monitoring/metrics.py`.
 
 **New technology:** none beyond PostgreSQL tables. Async model calls use what LangChain already offers.
 
@@ -303,7 +303,7 @@ comes from `config/tenant.toml`. A platform needs each organisation to set its o
 - [x] Changing a setting that needs re-indexing, such as the embedding model, starts a re-index job
       instead of breaking search.
 
-**Files:** `app/config.py`, `app/tenancy.py`, `app/knowledge.py`, `app/admin.py`, `ui/pages/admin.py`,
+**Files:** `app/config.py`, `app/organisation/tenancy.py`, `app/documents/knowledge.py`, `app/api/admin.py`, `ui/pages/admin.py`,
 a new migration.
 
 **New technology:** none.
@@ -341,8 +341,8 @@ probation. This is the improvement employees would notice most.
 - [x] Add 30 or more golden items that need a persona, each run as two different employees.
 - [x] Let the employee see and correct which attributes were used.
 
-**Files:** `pipeline/chunk_documents.py`, `app/knowledge.py`, `app/rag/retrieval.py`,
-`app/rag/store.py`, `app/rag/prompt.py`, `app/identity.py`, `app/agent/hrms.py`, `evaluation/data/`.
+**Files:** `pipeline/chunk_documents.py`, `app/documents/knowledge.py`, `app/rag/retrieval.py`,
+`app/rag/store.py`, `app/rag/prompt.py`, `app/auth/identity.py`, `app/agent/hrms.py`, `evaluation/data/`.
 
 **New technology:** none.
 
@@ -397,7 +397,7 @@ The general set held, after a fix so answers give every group's rule. See
       page and, optionally, to employees who asked about that policy before.
 - [x] Policy review dates, with a reminder in the admin page when one has passed.
 
-**Files:** `pipeline/extract.py`, `pipeline/chunk_documents.py`, `app/knowledge.py`, a new
+**Files:** `pipeline/extract.py`, `pipeline/chunk_documents.py`, `app/documents/knowledge.py`, a new
 `app/connectors/` package, `app/rag/`, `ui/pages/admin.py`, migrations.
 
 **New technology:** `pdfplumber`; optional Tesseract, Google Document AI, Docling and Microsoft Graph,
@@ -443,7 +443,7 @@ real failures.
       sources it saw, and the employee can follow its status.
 - [ ] Idempotency keys on every tool that changes something, so a retry never applies twice.
 
-**Files:** `app/agent/`, `app/workflow.py`, a new `app/notify.py`, `ui/streamlit_app.py`,
+**Files:** `app/agent/`, `app/chat/workflow.py`, a new `app/notify.py`, `ui/streamlit_app.py`,
 `evaluation/data/agent_set.json`, migrations.
 
 **New technology:** the chosen HR system's API; SMTP. Decision entries first.
@@ -582,7 +582,7 @@ MFA and no email verification.
       ZAP baseline scan against the Compose stack.
 - [ ] Encrypt the most sensitive columns at rest with keys from the environment.
 
-**Files:** `app/pii.py`, `app/guards.py`, `app/identity.py`, `app/passwords.py`, `app/accounts.py`,
+**Files:** `app/safety/pii.py`, `app/safety/guards.py`, `app/auth/identity.py`, `app/auth/passwords.py`, `app/api/accounts.py`,
 a new `app/scim.py`, `docs/DPDP_NOTES.md`, `.github/workflows/ci.yml`, migrations.
 
 **New technology:** Presidio, spaCy, `pyotp`, Bandit, Trivy, Gitleaks and ZAP. Decision entries first.
@@ -617,8 +617,8 @@ recovery that have been tested.
       `terraform validate` in CI.
 - [ ] A load test on the deployment at 20 people at once, on the speed settings from Phase 9.
 
-**Files:** `app/knowledge.py`, a new `app/jobs.py` and `worker.py`, `app/observability.py`,
-`app/metrics.py`, `docs/OPERATIONS.md`, `.github/workflows/`, a new `infra/` folder.
+**Files:** `app/documents/knowledge.py`, a new `app/jobs.py` and `worker.py`, `app/monitoring/observability.py`,
+`app/monitoring/metrics.py`, `docs/OPERATIONS.md`, `.github/workflows/`, a new `infra/` folder.
 
 **New technology:** a PostgreSQL job queue (such as procrastinate), OpenTelemetry, Prometheus client,
 Grafana and Terraform. Decision entries first.

@@ -21,8 +21,14 @@ from sqlalchemy import Connection, create_engine, text
 from sqlalchemy.exc import DBAPIError
 
 from app import config
+from app.organisation.tenancy import (
+    APP_ROLE,
+    CHECKPOINT_TABLES,
+    OWNER_ONLY_TABLES,
+    enter_tenant,
+    verify_tenant_policies,
+)
 from app.rag.store import get_database_uri, sqlalchemy_url
-from app.tenancy import APP_ROLE, CHECKPOINT_TABLES, OWNER_ONLY_TABLES, enter_tenant, verify_tenant_policies
 
 ONLY_APP_ROLE = f"SELECT set_config('role', '{APP_ROLE}', true)"
 PROTECTED_TABLES = (

@@ -8,9 +8,9 @@ are searched as asked, as most of them are first messages that the workflow sear
 import json
 
 from app import config
+from app.chat.workflow import create_workflow
 from app.rag import service as rag_service
 from app.rag.retrieval import SearchFilters
-from app.workflow import create_workflow
 from evaluation.golden import load_golden
 from evaluation.metrics import recall_at_k
 from evaluation.personas import expand, load_personas

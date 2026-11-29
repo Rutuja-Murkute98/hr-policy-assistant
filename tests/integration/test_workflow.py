@@ -11,14 +11,14 @@ from app import config
 from app.agent.graph import looks_like_policy_question
 from app.agent.prompts import OUT_OF_SCOPE_ANSWER, Understanding
 from app.agent.tools import ActionNotFound, ActionNotPending, ToolContext
+from app.chat.memory import ConversationNotFound
+from app.chat.workflow import ChatWorkflow, create_checkpointer
 from app.db import get_engine
-from app.memory import ConversationNotFound
 from app.rag.answer_cache import AnswerCache
 from app.rag.prompt import FALLBACK_ANSWER, GREETING_ANSWER, StructuredAnswer
 from app.rag.retrieval import SearchFilters
 from app.rag.service import RagService
 from app.rag.store import DocumentRecord, PolicyIndex, get_store, run_migrations
-from app.workflow import ChatWorkflow, create_checkpointer
 from domains.hr.hrms import HRMSRejected, HRMSUnavailable, MockHRMS, working_days
 from domains.hr.tools import TOOLS
 from pipeline.chunk_documents import chunk_text

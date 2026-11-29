@@ -20,7 +20,7 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["E501"]
-"app/knowledge.py" = ["E501"]
+"app/documents/knowledge.py" = ["E501"]
 "migrations/**" = ["E501"]
 
 [tool.ruff.lint.flake8-bugbear]

@@ -18,13 +18,13 @@ from langchain_core.messages import AIMessage
 
 from app import config
 from app.agent.prompts import Understanding
+from app.auth.identity import create_identity
+from app.auth.security import get_rate_store, rate_limit
+from app.chat.workflow import WorkflowRegistry, create_checkpointer
 from app.db import get_engine
-from app.identity import create_identity
 from app.main import app as api
 from app.rag.prompt import StructuredAnswer
 from app.rag.store import count_chunks, get_database_uri, get_store, run_migrations
-from app.security import get_rate_store, rate_limit
-from app.workflow import WorkflowRegistry, create_checkpointer
 
 MODEL_SECONDS = float(os.getenv("LOADTEST_MODEL_SECONDS", "1.0"))
 EMBEDDING_SECONDS = float(os.getenv("LOADTEST_EMBEDDING_SECONDS", "0.2"))

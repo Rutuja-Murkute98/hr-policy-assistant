@@ -8,11 +8,11 @@ import pytest
 from sqlalchemy import text
 
 from app import config
-from app.audience import DocumentTags, SectionTag
-from app.category_suggestion import CategorySuggestion
-from app.org_settings import SettingsStore
+from app.documents.audience import DocumentTags, SectionTag
+from app.documents.category_suggestion import CategorySuggestion
+from app.organisation.org_settings import SettingsStore
+from app.organisation.tenancy import TenantEngine
 from app.rag.prompt import StructuredAnswer
-from app.tenancy import TenantEngine
 from domains.hr.hrms import DEFAULT_DATA_FILE, MockHRMS
 from evaluation.test_documents import to_docx, to_pdf
 from tests.integration import test_tenant_isolation as isolation

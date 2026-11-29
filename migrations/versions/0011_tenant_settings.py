@@ -1,7 +1,7 @@
 """Store each organisation's own settings.
 
 tenant_settings holds one row per organisation that changed a setting: only the settings it changed, as a JSON
-document checked by app/org_settings.py. Anything it didn't change comes from the deployment. See docs/DECISIONS.md, D52.
+document checked by app/organisation/org_settings.py. Anything it didn't change comes from the deployment. See docs/DECISIONS.md, D52.
 
 Revision ID: 0011
 Revises: 0010

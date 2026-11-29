@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from app import domain
 from app.agent import prompts as agent_prompts
 from app.config import tenant
-from app.domain import available_domains, fill, load_pack, pack_of
+from app.organisation import domain
+from app.organisation.domain import available_domains, fill, load_pack, pack_of
 from app.rag import prompt as answer_prompt
 
 BEFORE = json.loads((Path(__file__).parent / "data" / "hr_prompts_before_packs.json").read_text(encoding="utf-8"))

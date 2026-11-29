@@ -5,7 +5,7 @@ from pydantic import ValidationError
 from app import config
 from app.agent.prompts import out_of_scope_answer, understand_prompt
 from app.config import Tenant
-from app.org_settings import (
+from app.organisation.org_settings import (
     OrgSettings,
     SettingsError,
     categories_of,

@@ -71,7 +71,7 @@ def both_right(items: list[dict], rows: dict[str, dict]) -> float:
 
 
 def run(args) -> None:
-    from app.workflow import create_workflow
+    from app.chat.workflow import create_workflow
 
     config.CACHE_ANSWERS = False  # a stored answer would hide what the model does now
     questions = expand(load_personas(), args.anonymous)[: args.limit or None]

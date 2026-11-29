@@ -14,11 +14,11 @@ from datetime import date
 from sqlalchemy import text
 
 from app import config
+from app.chat.workflow import ChatWorkflow, create_checkpointer
 from app.rag.providers import get_chat_model
 from app.rag.rerank import get_reranker
 from app.rag.service import RagService
 from app.rag.store import PolicyIndex, get_database_uri, get_store, run_migrations
-from app.workflow import ChatWorkflow, create_checkpointer
 from evaluation.agent_metrics import agent_metrics
 from evaluation.run_eval import (
     CACHE,

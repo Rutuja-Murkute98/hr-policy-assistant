@@ -3,11 +3,11 @@ from langchain_core.documents import Document
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
+from app.chat.persona import Persona
 from app.config import Tenant, tenant
-from app.domain import pack_of
-from app.guards import fence_excerpt
-from app.org_settings import setting
-from app.persona import Persona
+from app.organisation.domain import pack_of
+from app.organisation.org_settings import setting
+from app.safety.guards import fence_excerpt
 
 
 def own_wording(profile: Tenant) -> str:

@@ -11,7 +11,7 @@ from langchain_core.documents import Document
 
 from app import config
 from app.config import Tenant
-from app.org_settings import setting
+from app.organisation.org_settings import setting
 
 
 @dataclass

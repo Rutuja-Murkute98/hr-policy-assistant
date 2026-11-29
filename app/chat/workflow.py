@@ -22,17 +22,18 @@ from psycopg_pool import ConnectionPool
 from app import config
 from app.agent.graph import build_workflow
 from app.agent.tools import PendingActions, ToolRunner
-from app.audience import AudienceStore
+from app.auth.identity import Organisations, OrganisationUnavailable
+from app.chat.memory import ConversationStore, summarise_if_long
+from app.chat.persona import Persona
 from app.db import get_engine
-from app.domain import pack_of, tools_of
-from app.identity import Organisations, OrganisationUnavailable
-from app.knowledge import KnowledgeBase
-from app.memory import ConversationStore, summarise_if_long
-from app.metrics import AnswerMetrics, MetricsStore
-from app.observability import Tracing, UsageCallback, estimated_cost
-from app.org_settings import Profile, SettingsStore, setting
-from app.persona import Persona
-from app.pii import mask
+from app.documents.audience import AudienceStore
+from app.documents.knowledge import KnowledgeBase
+from app.documents.reindex import Reindex, find_old_index, queue_retry
+from app.monitoring.metrics import AnswerMetrics, MetricsStore
+from app.monitoring.observability import Tracing, UsageCallback, estimated_cost
+from app.organisation.domain import pack_of, tools_of
+from app.organisation.org_settings import Profile, SettingsStore, setting
+from app.organisation.tenancy import ENTER_TENANT, check_tenant_id, secure_library_tables, tenant_scoped
 from app.rag.answer_cache import AnswerCache, answer_key
 from app.rag.embedding_cache import QuestionEmbeddingCache
 from app.rag.prompt import build_messages
@@ -41,8 +42,7 @@ from app.rag.rerank import get_reranker
 from app.rag.retrieval import SearchFilters
 from app.rag.service import RagAnswer, RagService
 from app.rag.store import PolicyIndex, get_database_uri, get_store
-from app.reindex import Reindex, find_old_index, queue_retry
-from app.tenancy import ENTER_TENANT, check_tenant_id, secure_library_tables, tenant_scoped
+from app.safety.pii import mask
 
 logger = logging.getLogger("hr_helpdesk")
 PURGE_INTERVAL_SECONDS = 24 * 60 * 60

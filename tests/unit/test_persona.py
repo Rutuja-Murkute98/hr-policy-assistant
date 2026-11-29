@@ -9,8 +9,16 @@ from pydantic import ValidationError
 
 from app import config
 from app.agent.graph import cache_question
-from app.audience import DOCUMENT_CHARS, Audience, DocumentTags, SectionTag, band_words, clean_tag, tag_sections
-from app.persona import Persona
+from app.chat.persona import Persona
+from app.documents.audience import (
+    DOCUMENT_CHARS,
+    Audience,
+    DocumentTags,
+    SectionTag,
+    band_words,
+    clean_tag,
+    tag_sections,
+)
 from app.rag.prompt import build_messages
 from app.rag.retrieval import Candidate, select_chunks
 from app.rag.service import audience_adjustment, with_audience

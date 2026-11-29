@@ -5,8 +5,8 @@
 The answer model reads one document per call, and only sections with no tag for their current text, so running it again
 costs nothing for what's done. HR's corrections are never changed. Uploads are tagged on their own after indexing.
 """
+from app.chat.workflow import create_workflow
 from app.rag.store import run_migrations
-from app.workflow import create_workflow
 
 PAUSE_SECONDS = 5  # the free tier allows 15 calls a minute
 

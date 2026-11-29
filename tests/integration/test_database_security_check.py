@@ -3,11 +3,11 @@ import pytest
 from sqlalchemy import create_engine, text
 
 from app import config
+from app.auth.identity import Organisations
 from app.config import Tenant
 from app.db import get_engine
-from app.identity import Organisations
+from app.organisation.tenancy import APP_ROLE
 from app.rag.store import run_migrations, sqlalchemy_url
-from app.tenancy import APP_ROLE
 from ops.check_database_security import run
 
 pytestmark = pytest.mark.integration

@@ -1,7 +1,7 @@
 """Add organisations, users, API keys and the audit log, and switch on Row-Level Security.
 
 Row-Level Security doesn't apply to a table's owner or a superuser, so the app does its tenant work
-as a separate role, helpdesk_app. See app/tenancy.py.
+as a separate role, helpdesk_app. See app/organisation/tenancy.py.
 
 Revision ID: 0004
 Revises: 0003

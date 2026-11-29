@@ -6,7 +6,7 @@ one, and one cut off by a restart is picked up again later. The free host sleeps
 import logging
 import threading
 
-from app.sources import SourceStore, sync_source
+from app.documents.sources import SourceStore, sync_source
 
 logger = logging.getLogger("hr_helpdesk")
 

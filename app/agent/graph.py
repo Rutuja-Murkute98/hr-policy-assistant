@@ -33,9 +33,9 @@ from app.agent.prompts import (
     out_of_scope_answer,
 )
 from app.agent.tools import ToolContext, ToolRejected, ToolRunner, langchain_tools
-from app.domain import pack_of
-from app.org_settings import setting
-from app.persona import Persona
+from app.chat.persona import Persona
+from app.organisation.domain import pack_of
+from app.organisation.org_settings import setting
 from app.rag.answer_cache import AnswerCache
 from app.rag.prompt import fallback_answer, greeting_answer
 from app.rag.retrieval import SearchFilters

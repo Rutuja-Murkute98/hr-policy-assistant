@@ -15,7 +15,7 @@ from app.connectors.base import ConnectorError, SourceFile, changes, policy_name
 from app.connectors.folder import FolderConnector, organisation_folder
 from app.connectors.google_drive import GOOGLE_DOC, GoogleDriveConnector
 from app.connectors.sharepoint import SharePointConnector
-from app.sources import SourceSettings, available_kinds, check_settings
+from app.documents.sources import SourceSettings, available_kinds, check_settings
 
 
 def test_only_new_and_changed_files_are_fetched_and_gone_ones_are_found():

@@ -102,7 +102,7 @@ Of the 14 answers still missing a fact:
 ## All 200 golden questions, and a fix
 
 Answered on 15 November as `E1001` (Band 3, Pune, permanent, confirmed), as every golden run is, and judged on
-16 November. Kept as `answers_phase11_first_prompt.json`.
+16 November. Kept as `history/answers_phase11_first_prompt.json`.
 
 | Check | Before Phase 11 (`phase10_part2`) | Phase 11, first prompt |
 |---|---:|---:|

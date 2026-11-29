@@ -9,8 +9,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 
 from app.agent.tools import ToolContext, ToolSpec
-from app.persona import Persona
-from app.tenancy import TenantEngine, tenant_scoped
+from app.chat.persona import Persona
+from app.organisation.tenancy import TenantEngine, tenant_scoped
 
 PREFIX = {"low": "REQ", "normal": "INC", "high": "INC"}
 

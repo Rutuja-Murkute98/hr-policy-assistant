@@ -6,8 +6,8 @@ from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
 from app.config import Tenant, tenant
-from app.domain import pack_of
-from app.org_settings import categories_of
+from app.organisation.domain import pack_of
+from app.organisation.org_settings import categories_of
 from app.rag.prompt import own_wording
 
 

@@ -7,9 +7,9 @@ from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from sqlalchemy import Engine, text
 
 from app import config
-from app.domain import DomainPack, load_pack
-from app.pii import mask
-from app.tenancy import TenantEngine, tenant_scoped
+from app.organisation.domain import DomainPack, load_pack
+from app.organisation.tenancy import TenantEngine, tenant_scoped
+from app.safety.pii import mask
 
 logger = logging.getLogger("hr_helpdesk")
 

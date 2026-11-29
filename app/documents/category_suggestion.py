@@ -5,8 +5,8 @@ An admin confirms the suggestion before anything is stored. See docs/DECISIONS.m
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
-from app.domain import pack_of
-from app.guards import fence_excerpt
+from app.organisation.domain import pack_of
+from app.safety.guards import fence_excerpt
 
 SAMPLE_CHARS = 4_000  # the title and opening sections say what a policy is about
 

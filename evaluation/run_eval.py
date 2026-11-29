@@ -18,13 +18,13 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from app import config
+from app.chat.workflow import create_workflow
 from app.rag.prompt import build_rewrite_messages
 from app.rag.providers import get_chat_model
 from app.rag.rerank import FlashrankReranker
 from app.rag.retrieval import SearchFilters, keep_usable, select_chunks
 from app.rag.service import RagService
 from app.rag.store import PolicyIndex, get_store, run_migrations
-from app.workflow import create_workflow
 from evaluation.golden import load_golden, review_summary, split_of
 from evaluation.metrics import (
     any_hit_at_k,
@@ -49,8 +49,8 @@ METRICS_FILE = REPORTS / "latest_metrics.json"
 K = config.RETRIEVE_K
 PAUSE_SECONDS = 4.5   # stay under the chat model's free-tier limit
 FINGERPRINT_FILES = ["app/rag/retrieval.py", "app/rag/service.py", "app/rag/prompt.py", "app/rag/store.py",
-                     "app/config.py", "app/agent/graph.py", "app/agent/prompts.py", "app/workflow.py",
-                     "app/domain.py", "domains/hr/pack.toml",
+                     "app/config.py", "app/agent/graph.py", "app/agent/prompts.py", "app/chat/workflow.py",
+                     "app/organisation/domain.py", "domains/hr/pack.toml",
                      # The answering and routing prompts of the pack being evaluated (D62)
                      *(f"domains/hr/prompts/{name}.txt" for name in ("answer", "persona_rule", "rewrite", "understand",
                                                                      "retry", "tool"))]

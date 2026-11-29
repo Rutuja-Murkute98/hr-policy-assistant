@@ -19,7 +19,7 @@ from typing import Any
 from langchain_core.callbacks import BaseCallbackHandler
 
 from app import config
-from app.pii import STACK_FRAMES, install_log_masking, mask_value
+from app.safety.pii import STACK_FRAMES, install_log_masking, mask_value
 
 logger = logging.getLogger("hr_helpdesk")
 

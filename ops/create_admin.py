@@ -10,9 +10,9 @@ import getpass
 import sys
 
 from app import config
+from app.auth.identity import Organisations, Users
+from app.auth.passwords import PasswordAccounts, password_problem
 from app.db import get_engine
-from app.identity import Organisations, Users
-from app.passwords import PasswordAccounts, password_problem
 from app.rag.store import run_migrations
 
 

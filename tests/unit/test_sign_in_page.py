@@ -9,7 +9,7 @@ import requests
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-from app.passwords import email_allowed, new_setup_code, password_problem
+from app.auth.passwords import email_allowed, new_setup_code, password_problem
 
 UI_DIR = Path(__file__).resolve().parents[2] / "ui"
 APP_FILE = str(UI_DIR / "streamlit_app.py")

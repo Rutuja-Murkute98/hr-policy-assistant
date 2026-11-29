@@ -11,10 +11,19 @@ from langchain_core.callbacks import CallbackManager
 from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGeneration, LLMResult
 
-from app import config, observability, security
+from app import config
+from app.auth import security
 from app.main import app
-from app.observability import JsonFormatter, RequestIdFilter, Tracing, UsageCallback, estimated_cost, request_id_var
-from app.pii import MaskingFilter
+from app.monitoring import observability
+from app.monitoring.observability import (
+    JsonFormatter,
+    RequestIdFilter,
+    Tracing,
+    UsageCallback,
+    estimated_cost,
+    request_id_var,
+)
+from app.safety.pii import MaskingFilter
 
 KEY = {"X-API-Key": "test-key", "X-User-Id": "E1001"}
 SECRET_QUESTION = "Is my salary of ninety lakhs safe, zebrafinch?"

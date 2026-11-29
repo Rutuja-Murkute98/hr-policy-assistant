@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from langchain_core.documents import Document
 
 from app import config
-from app.persona import Persona
+from app.chat.persona import Persona
 from app.rag.prompt import (
     StructuredAnswer,
     build_messages,
@@ -90,7 +90,7 @@ class RagService:
                  query_cache=None, audiences=None):
         self.store = store
         self.query_cache = query_cache  # reuses the vectors of questions asked before, if set
-        self.audiences = audiences  # who each section applies to, if set: see app/audience.py
+        self.audiences = audiences  # who each section applies to, if set: see app/documents/audience.py
         self.profile = profile or config.tenant
         self.tenant_id = getattr(store, "tenant_id", config.TENANT_ID)
         self.llm = llm

@@ -49,7 +49,7 @@ it says nothing about answers.
 ### The full deployment check, with the real model
 
 Against the API on this PC, its local database (539 chunks) and real Gemini, with a temporary API key for the default
-organisation, revoked afterwards. Results are in `phase7_local_real_model.json`.
+organisation, revoked afterwards. Results are in `history/phase7_local_real_model.json`.
 
 | Check | Result | Seconds |
 |---|---|---:|
@@ -62,7 +62,7 @@ Five answers is too few for a reliable p95, so this is a sign, not a measurement
 
 ### Database security on the local database
 
-`check_database_security` on this PC's database passed every check. Results are in `phase7_local_security.json`.
+`check_database_security` on this PC's database passed every check. Results are in `history/phase7_local_security.json`.
 
 - `helpdesk_app` isn't a superuser, can't skip Row-Level Security, can't sign in, and owns no tables.
 - All 25 protected tables have the policy. As the default organisation, 23 were read with no rows from elsewhere. 2, the

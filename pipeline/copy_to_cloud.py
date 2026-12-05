@@ -18,7 +18,7 @@ import sys
 import psycopg
 
 from app import config
-from app.rag.store import count_chunks, embedded_database_uri, get_store
+from app.rag.store import embedded_database_uri, get_store
 
 BATCH_SIZE = 100
 
@@ -45,6 +45,18 @@ def copy_chunks(rows: list[tuple], target_uri: str) -> None:
         print(f"Copied {start + len(batch)}/{len(rows)}", flush=True)
 
 
+def count_copied(target_uri: str) -> int:
+    """Count the collection's chunks. A new hosted database has none of the app's own tables until the API first
+    starts, so this reads only the two tables the copy filled."""
+    with psycopg.connect(target_uri) as conn:
+        row = conn.execute(
+            "SELECT count(*) FROM langchain_pg_embedding e "
+            "JOIN langchain_pg_collection c ON e.collection_id = c.uuid WHERE c.name = %s",
+            (config.COLLECTION_NAME,),
+        ).fetchone()
+    return row[0] if row else 0
+
+
 def get_target_uri() -> str:
     """Use CLOUD_DATABASE_URL if it's set. Otherwise ask, keeping the answer hidden."""
     uri = os.getenv("CLOUD_DATABASE_URL", "").strip()
@@ -64,7 +76,7 @@ if __name__ == "__main__":
         sys.exit("No local chunks found. Run: python -m pipeline.embed_and_store")
 
     copy_chunks(chunks, target)
-    stored = count_chunks(database_uri=target)
+    stored = count_copied(target)
     if stored != len(chunks):
         sys.exit(f"Check failed: the hosted database has {stored} chunks, expected {len(chunks)}.")
     print(f"Done: the hosted database has all {stored} chunks.")

@@ -11,15 +11,21 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?style=for-the-badge&logo=fastapi&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-UI-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
 
-[Features](#-features) • [How it works](#-how-it-works) • [Results](#-evaluation-results) • [Quick start](#-quick-start) • [Deploy](#-deploy-it-online) • [Project structure](#-project-structure)
-
-<br>
-
-<img src="docs/chatbot-ui.png" alt="HR Helpdesk chat screen answering a question about working from home on probation" width="850">
+[Screenshots](#-screenshots) • [Features](#-features) • [Tech stack](#️-tech-stack) • [How it works](#-how-it-works) • [Results](#-evaluation-results) • [Quick start](#-quick-start) • [Deploy](#️-deploy-it-online) • [Project structure](#-project-structure)
 
 </div>
 
 ---
+
+## 📸 Screenshots
+
+**First page: sign in or create an account**
+
+<p align="center"><img src="docs/images/sign-in.png" alt="Sign-in page of the HR Helpdesk Assistant" width="850"></p>
+
+**Chat: an answer with the policies it checked**
+
+<p align="center"><img src="docs/images/chat.png" alt="Chat screen answering a question about working from home on probation" width="850"></p>
 
 ## 🎯 The problem
 
@@ -35,6 +41,7 @@ The knowledge base is a set of 33 sample HR policy documents for a company calle
 
 | | Feature | Details |
 |---|---|---|
+| 🧱 | **Domain packs** | The same core serves HR and IT Support. Each pack has its own wording, prompts, tools and sample documents |
 | 🧩 | **Smart chunking** | Splits documents by heading, so each chunk is one coherent section labelled with its full heading path |
 | 🔍 | **Careful retrieval** | Combines vector and keyword search, uses MMR for relevant but varied results, ignores chunks too far in meaning, and removes duplicates. A local reranker is optional |
 | 🛡️ | **Grounded answers** | A strict prompt limits answers to the retrieved policy text and includes conditions and exceptions |
@@ -54,6 +61,25 @@ The knowledge base is a set of 33 sample HR policy documents for a company calle
 | 🔒 | **Privacy and security** | Personal data is masked before storage, logs and the model. Rate limits survive restarts, and an audit log records who did what |
 | 📡 | **Running it** | JSON logs, usage metrics, optional tracing, a load test, and tested database backup and restore |
 | 🔁 | **Smart indexing** | Embeds only what changed, stays within free-tier limits and carries on where it stopped if interrupted |
+
+## 🛠️ Tech stack
+
+| Layer | Technologies |
+|---|---|
+| Language | Python 3.13 |
+| Chat and embedding models | Google Gemini (`gemini-3.5-flash-lite`, `gemini-embedding-2`) by default. Claude, OpenAI and Ollama by setting |
+| RAG | LangChain (core, text splitters, PGVector), hybrid vector and full-text search, MMR, optional FlashRank or Cohere reranking |
+| Agent workflow | LangGraph, with paused runs saved by its PostgreSQL checkpointer |
+| API | FastAPI, Uvicorn, Pydantic Settings, server-sent events for streaming |
+| Database | PostgreSQL 16 with pgvector and Row-Level Security, SQLAlchemy, psycopg, Alembic. `pixeltable-pgserver` runs it locally |
+| Document reading | pdfplumber, python-docx, pypdfium2, Tesseract OCR through `pytesseract` |
+| Document sources | Watched folder, Google Drive, SharePoint |
+| Screens and channels | Streamlit with custom CSS, Pillow, Slack bot (Slack Bolt) |
+| Sign-in and security | Argon2 passwords, OpenID Connect (Authlib, PyJWT), cryptography, personal data masking |
+| Optional services | Redis for rate limits, Langfuse for tracing |
+| Testing and quality | pytest, coverage, Ruff, mypy, pip-audit, Locust, a custom evaluation with a judge model |
+| DevOps | Docker, Docker Compose, GitHub Actions (CI and nightly evaluation) |
+| Deployment targets | Streamlit Community Cloud, Render, Neon |
 
 ## 🧠 How it works
 
@@ -127,7 +153,7 @@ venv/bin/uvicorn app.main:app --port 8000
 venv/bin/streamlit run ui/streamlit_app.py
 ```
 
-**Prefer containers?** If you have Docker, `docker compose up --build` starts the API, chat screen and PostgreSQL. Then run `docker compose run --rm api python -m pipeline.embed_and_store` once to index the policies. This hasn't been run yet on a machine with Docker, so CI builds the images as a check.
+**Prefer containers?** If you have Docker, `docker compose up --build` starts the API, chat screen and PostgreSQL. Then run `docker compose run --rm api python -m pipeline.embed_and_store` once to index the policies. CI builds the images, starts the stack and checks it on every push.
 
 **1. Get the code and install it**
 
@@ -194,12 +220,12 @@ The project is ready to run for free on three services. [docs/DEPLOY.md](docs/DE
 | `GET` | `/auth/options` | Says how the sign-in page should behave | Anyone |
 | `POST` | `/auth/signup` | Creates an employee account and signs in. Needs `AUTH_MODE=password`, as do the next three | Anyone |
 | `POST` | `/auth/login` | Signs in with an email and password | Anyone |
-| `POST` | `/auth/password` | Sets a password with a one-time code from an HR admin | Anyone with a code |
+| `POST` | `/auth/password` | Sets a password with a one-time code from an admin | Anyone with a code |
 | `POST` | `/auth/logout` | Ends this session | A signed-in person |
 | `GET`, `PUT` | `/me/profile` | Reads or changes your name, job title, department and work location | A signed-in person |
 | `PUT`, `DELETE` | `/me/profile/photo` | Sets or removes your profile photo: PNG, JPEG or WebP, under 300 KB | A signed-in person |
 | `GET`, `PATCH` | `/me/settings` | Reads or changes whether this person's chats are saved | A known user |
-| `POST` | `/admin/users/{id}/setup-code` | Makes a one-time code for setting a password | HR admin |
+| `POST` | `/admin/users/{id}/setup-code` | Makes a one-time code for setting a password | Admin |
 | `GET` | `/me` | Says who's calling, and their organisation | Any caller |
 | `POST` | `/ask` | Answers a question, preferring the rules that fit the asker's band, office, employment type and probation from the HR system. Returns the details it used as `persona`, and takes the person's own corrections as `about_me` | Any caller |
 | `POST` | `/ask/stream` | Sends the answer as it's written, as server-sent events: `token`, then `done` or `error` | Any caller |
@@ -209,32 +235,32 @@ The project is ready to run for free on three services. [docs/DEPLOY.md](docs/DE
 | `GET` | `/actions` | Lists actions waiting for approval | A known user |
 | `POST` | `/actions/{id}` | Approves or declines an action, with `{"approve": true}` | A known user |
 | `POST` | `/feedback` | Rates an answer | A known user |
-| `GET`, `POST` | `/admin/documents` | Lists policies, or uploads one and returns an indexing job | HR admin |
-| `GET` | `/admin/documents/{filename}/versions` | Lists a policy's versions | HR admin |
-| `DELETE` | `/admin/documents/{filename}` | Removes a policy, keeping history unless `?purge=true` | HR admin |
-| `GET` | `/admin/jobs`, `/admin/jobs/{id}` | Shows indexing jobs | HR admin |
-| `POST` | `/admin/jobs/{id}/retry` | Retries a failed job | HR admin |
-| `POST` | `/admin/documents/suggest-category` | Suggests one of the organisation's categories for a file. Stores nothing | HR admin |
-| `GET`, `PATCH` | `/admin/settings` | Shows or changes the organisation's own settings. `null` puts one back. Each change is audited | HR admin |
-| `GET` | `/admin/reindex` | Shows the move to a new embedding model, if there is one | HR admin |
-| `GET`, `POST` | `/admin/sources` | Lists or adds sources policies sync from: a watched folder, Google Drive or SharePoint | HR admin |
-| `PATCH`, `DELETE` | `/admin/sources/{id}` | Changes a source, or stops syncing it. Its policies stay | HR admin |
-| `POST` | `/admin/sources/{id}/sync` | Syncs a source now. Only new or changed files are read | HR admin |
-| `GET` | `/admin/sources/{id}/files` | The files synced from a source, and the policies they became | HR admin |
-| `POST` | `/admin/documents/preview` | Shows how a file would be read, section by section, beside its first pages. Stores nothing | HR admin |
-| `GET`, `PATCH` | `/admin/clashes` | Lists places where policies give different figures for the same thing, or marks one fixed or not a clash | HR admin |
-| `POST` | `/admin/clashes/check` | Checks every policy for clashes. Only pairs not yet checked, or whose text changed, go to the model | HR admin |
-| `GET` | `/admin/audiences` | Shows who each section applies to, and how many aren't checked yet | HR admin |
-| `POST` | `/admin/audiences/tag` | Has the model check every unchecked section, one call per policy | HR admin |
-| `PUT` | `/admin/audiences/{chunk_id}` | Corrects who a section applies to. The model never changes it back | HR admin |
-| `POST` | `/admin/reindex/retry` | Carries on a move that stopped | HR admin |
-| `GET` | `/admin/unanswered`, `/admin/feedback` | Shows the reports | HR admin |
-| `GET`, `POST` | `/admin/users` | Lists people, or lets someone sign in | HR admin |
-| `PATCH` | `/admin/users/{id}` | Changes a role, or deactivates someone | HR admin |
-| `GET`, `POST` | `/admin/api-keys` | Lists keys, or creates one for an integration | HR admin |
-| `DELETE` | `/admin/api-keys/{id}` | Revokes a key | HR admin |
-| `GET` | `/admin/audit` | Shows what's happened in this organisation | HR admin |
-| `GET` | `/admin/metrics` | Reports requests, speed, tokens, cost, refusals, tool failures and feedback | HR admin |
+| `GET`, `POST` | `/admin/documents` | Lists policies, or uploads one and returns an indexing job | Admin |
+| `GET` | `/admin/documents/{filename}/versions` | Lists a policy's versions | Admin |
+| `DELETE` | `/admin/documents/{filename}` | Removes a policy, keeping history unless `?purge=true` | Admin |
+| `GET` | `/admin/jobs`, `/admin/jobs/{id}` | Shows indexing jobs | Admin |
+| `POST` | `/admin/jobs/{id}/retry` | Retries a failed job | Admin |
+| `POST` | `/admin/documents/suggest-category` | Suggests one of the organisation's categories for a file. Stores nothing | Admin |
+| `GET`, `PATCH` | `/admin/settings` | Shows or changes the organisation's own settings. `null` puts one back. Each change is audited | Admin |
+| `GET` | `/admin/reindex` | Shows the move to a new embedding model, if there is one | Admin |
+| `GET`, `POST` | `/admin/sources` | Lists or adds sources policies sync from: a watched folder, Google Drive or SharePoint | Admin |
+| `PATCH`, `DELETE` | `/admin/sources/{id}` | Changes a source, or stops syncing it. Its policies stay | Admin |
+| `POST` | `/admin/sources/{id}/sync` | Syncs a source now. Only new or changed files are read | Admin |
+| `GET` | `/admin/sources/{id}/files` | The files synced from a source, and the policies they became | Admin |
+| `POST` | `/admin/documents/preview` | Shows how a file would be read, section by section, beside its first pages. Stores nothing | Admin |
+| `GET`, `PATCH` | `/admin/clashes` | Lists places where policies give different figures for the same thing, or marks one fixed or not a clash | Admin |
+| `POST` | `/admin/clashes/check` | Checks every policy for clashes. Only pairs not yet checked, or whose text changed, go to the model | Admin |
+| `GET` | `/admin/audiences` | Shows who each section applies to, and how many aren't checked yet | Admin |
+| `POST` | `/admin/audiences/tag` | Has the model check every unchecked section, one call per policy | Admin |
+| `PUT` | `/admin/audiences/{chunk_id}` | Corrects who a section applies to. The model never changes it back | Admin |
+| `POST` | `/admin/reindex/retry` | Carries on a move that stopped | Admin |
+| `GET` | `/admin/unanswered`, `/admin/feedback` | Shows the reports | Admin |
+| `GET`, `POST` | `/admin/users` | Lists people, or lets someone sign in | Admin |
+| `PATCH` | `/admin/users/{id}` | Changes a role, or deactivates someone | Admin |
+| `GET`, `POST` | `/admin/api-keys` | Lists keys, or creates one for an integration | Admin |
+| `DELETE` | `/admin/api-keys/{id}` | Revokes a key | Admin |
+| `GET` | `/admin/audit` | Shows what's happened in this organisation | Admin |
+| `GET` | `/admin/metrics` | Reports requests, speed, tokens, cost, refusals, tool failures and feedback | Admin |
 | `GET`, `POST` | `/platform/organisations` | Lists organisations, or adds one | Platform admin |
 | `PATCH` | `/platform/organisations/{id}` | Suspends or restores an organisation | Platform admin |
 
@@ -242,7 +268,7 @@ The project is ready to run for free on three services. [docs/DEPLOY.md](docs/DE
 
 - **`demo` (default):** a shared `X-API-Key`, plus `X-User-Id` to name a user, and a shared `X-Admin-Key` for admin routes. **Anyone with the key can name any user, so this is for fake data only.**
 - **`password`:** people create an account or sign in on the sign-in page, and the screens send `Authorization: Bearer <session token>`. The shared keys stop working. See [docs/DEPLOY.md](docs/DEPLOY.md).
-- **`oidc`:** people sign in and send `Authorization: Bearer <ID token>`. The shared keys stop working. Accounts must be added by an HR admin first.
+- **`oidc`:** people sign in and send `Authorization: Bearer <ID token>`. The shared keys stop working. Accounts must be added by an admin first.
 - **In all of them:** a per-organisation key from `/admin/api-keys`, sent as `X-API-Key` with `X-User-Id`, lets an integration act for its own organisation's users. Treat that key like a password, because it can name any user in that organisation.
 
 The organisation always comes from the caller's identity. No header or request field can choose it.
@@ -351,23 +377,6 @@ hr-policy-assistant/
 ├── alembic.ini, pyproject.toml, .python-version
 └── .env.example               # Every setting, with notes
 ```
-
-## 🛠️ Tech stack
-
-| Layer | Technology |
-|---|---|
-| Language | Python 3.13 |
-| RAG framework | LangChain |
-| Workflow | LangGraph, with paused runs saved in PostgreSQL |
-| Chat model | Gemini (`gemini-3.5-flash-lite`) by default, or Claude, OpenAI or Ollama |
-| Embeddings | Gemini (`gemini-embedding-2`) by default, or OpenAI or Ollama |
-| Vector database | PostgreSQL + pgvector: embedded with `pixeltable-pgserver` on your PC, Neon when hosted |
-| Backend | FastAPI + Uvicorn |
-| Frontend | Streamlit with custom CSS, plus a Slack bot (Bolt for Python) |
-| Evaluation | Chunk-level metrics, plus a separate judge model |
-| Testing | pytest, ruff, mypy, pip-audit and GitHub Actions |
-| Configuration | Pydantic Settings and a tenant file |
-| Migrations | Alembic |
 
 ## 👩‍💻 Author
 
